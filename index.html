@@ -1192,6 +1192,12 @@ html body .helpc .qrwrap{margin:10px 12px 12px;padding-top:10px}
 html body .helpc .qr{width:150px;height:150px;padding:4px}
 html body .helpc .qrcap{margin-top:6px;font-size:10.5px}
 html body .helpc .qrcap b{font-size:11.5px}
+/* journal switches: clear ON (green) / OFF (grey) */
+html body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):checked{background:#16a34a!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)!important}
+html body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):not(:checked){background:#6b7684!important}
+html body .jcard .gh .jopts label.jtoggle:has(input:checked){background:color-mix(in srgb,#16a34a 16%,var(--panel));border-color:#16a34a;color:var(--ink)}
+html body .jcard .gh .jopts label.jtoggle:has(input:not(:checked)){border-color:var(--line2)}
+html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):checked{background:#22c55e!important}
 </style>
 
 <script>
@@ -1405,11 +1411,13 @@ html body .helpc .qrcap b{font-size:11.5px}
     $('legend').innerHTML = `<span><i style="background:var(--pr)"></i>${adv > 0 ? 'Balance payable' : 'Supplier'}</span>${adv > 0 ? '<span><i style="background:var(--adv)"></i>Advance adjusted</span>' : ''}<span><i style="background:var(--cr)"></i>WHT (to Income Tax)</span>`
       + (kind === 'vds' ? `<span><i style="background:var(--cr2)"></i>VDS (to VAT)</span>` : '');
 
-    const je = (window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', F.B, null], ['VAT Current Account', F.vatAmt, null]] : [['Asset / Expenses', F.gross, null]];
-    je.push(adv > 0 ? ['Supplier account (balance payable)', null, r2(F.net - adv)] : ['Supplier account', null, F.net]);
+    const pc = x => ' ' + r2(x * 100) + '%';
+    const je = (window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', F.B, null], ['VAT Current Account' + (F.vatAmt ? pc(F.v) : ''), F.vatAmt, null]] : [['Asset / Expenses', F.gross, null]];
+    const incV = r2(F.vatAmt - F.vdsAmt) > 0 ? ' (including VAT' + pc(F.v) + ')' : '';
+    je.push(adv > 0 ? ['Supplier account (balance payable)' + incV, null, r2(F.net - adv)] : ['Supplier account' + incV, null, F.net]);
     if (adv > 0) je.push(['Advance to Supplier (adjusted)', null, adv]);
-    je.push(['WHT payable', null, F.tdsAmt]);
-    if (kind === 'vds') je.push(['VDS payable', null, F.vdsAmt]);
+    je.push(['WHT payable' + (F.tdsAmt ? pc(F.t) : ''), null, F.tdsAmt]);
+    if (kind === 'vds') je.push(['VDS payable' + (F.vdsAmt ? pc(F.v) : ''), null, F.vdsAmt]);
     $('je').innerHTML = je.filter(r => (r[1] ?? r[2]) !== 0)
       .map(([a,d,c]) => `<tr><td>${a}</td><td>${d===null?'':fmt(r2(d))}</td><td>${c===null?'':fmt(r2(c))}</td></tr>`).join('')
       + `<tr class="tot"><td>Total</td><td>${fmt(r2(F.gross))}</td><td>${fmt(r2(F.net + F.tdsAmt + F.vdsAmt))}</td></tr>`;
@@ -1678,16 +1686,18 @@ html body .helpc .qrcap b{font-size:11.5px}
     const adv = advN(), pay = r2(T.net - adv), over = adv > r2(T.net) + 0.004;
     T.adv = adv; T.pay = pay;
     $('sPay').textContent = fmt(pay); if (editing !== $('mNetB')) $('mNetB').value = fmt(r2(T.net));
-    if (editing !== $('adv')) $('adv').value = adv > 0 ? fmt(adv) : '';
+    if (editing !== $('adv')) $('adv').value = adv > 0 ? '-' + fmt(adv) : '';
     if (editing !== $('payTot')) $('payTot').value = fmt(pay);
     $('advWarn').hidden = !over; $('advWarn').textContent = over ? `The advance is more than the net payable (${fmt(r2(T.net))}). Please check the amount.` : '';
 
     // journal: optionally show input VAT on its own line instead of inside the expense
-    const je = (window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', T.B, null], ['VAT Current Account', T.vatAmt, null]] : [['Asset / Expenses', T.gross, null]];
-    je.push(adv > 0 ? ['Supplier account (balance payable)', null, pay] : ['Supplier account', null, T.net]);
+    const lr = (ok, f) => { const v = [...new Set(S.lines.filter(L => ok(calc(L), L)).map(L => r2(f(L) * 100)))].sort((a, b) => a - b); return v.length ? ' ' + v.join('/') + '%' : ''; };
+    const je = (window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', T.B, null], ['VAT Current Account' + lr(F => F.vatAmt > 0, lineV), T.vatAmt, null]] : [['Asset / Expenses', T.gross, null]];
+    const incV = r2(T.vatAmt - T.vdsAmt) > 0 ? ' (including VAT' + lr((F, L) => F.vatAmt > 0 && lineK(L) === 'vat', lineV) + ')' : '';
+    je.push(adv > 0 ? ['Supplier account (balance payable)' + incV, null, pay] : ['Supplier account' + incV, null, T.net]);
     if (adv > 0) je.push(['Advance to Supplier (adjusted)', null, adv]);
-    je.push(['WHT payable', null, T.tdsAmt]);
-    if (T.vdsAmt) je.push(['VDS payable', null, T.vdsAmt]);
+    je.push(['WHT payable' + lr(F => F.tdsAmt > 0, lineT), null, T.tdsAmt]);
+    if (T.vdsAmt) je.push(['VDS payable' + lr(F => F.vdsAmt > 0, lineV), null, T.vdsAmt]);
     $('je').innerHTML = je.filter(r => (r[1] ?? r[2]) !== 0)
       .map(([a,d,c]) => `<tr><td>${a}</td><td>${d === null ? '' : fmt(r2(d))}</td><td>${c === null ? '' : fmt(r2(c))}</td></tr>`).join('')
       + `<tr class="tot"><td>Total</td><td>${fmt(r2(T.gross))}</td><td>${fmt(r2(T.net + T.tdsAmt + T.vdsAmt))}</td></tr>`;
@@ -1853,8 +1863,8 @@ html body .helpc .qrcap b{font-size:11.5px}
   $('adv').addEventListener('focus', () => { editing = $('adv'); const a = advN(); $('adv').value = a > 0 ? String(a) : ''; $('adv').select(); });
   $('adv').addEventListener('blur', () => { editing = null; update(); });
   $('adv').addEventListener('input', () => {
-    const v = parse($('adv').value);
-    if ($('adv').value.trim() !== '' && !(v >= 0)) { say('Please enter a positive number.', true); return; }
+    const v = parse($('adv').value.replace(/^\s*[-\u2212(]\s*/, '').replace(/\)\s*$/, ''));
+    if ($('adv').value.trim() !== '' && !(v >= 0)) { say('Please enter a number.', true); return; }
     say(''); S.hdr.adv = $('adv').value.trim() === '' ? '0' : String(r2(v)); update();
   });
 
@@ -2031,11 +2041,13 @@ html body .helpc .qrcap b{font-size:11.5px}
     const roundTxt = window.__tvRoundText ? window.__tvRoundText() : '';
     const hasAdv = (T.adv || 0) > 0;
     const kindTxt = k => k === 'vds' ? 'VDS – deducted at source' : 'VAT – paid to supplier';
-    const je = split ? [['Asset / Expenses', T.B, null], ['VAT Current Account', T.vat, null]] : [['Asset / Expenses', T.gross, null]];
-    je.push(hasAdv ? ['Supplier account (balance payable)', null, T.pay] : ['Supplier account', null, T.net]);
+    const lrp = (ok, f) => { const v = [...new Set(D.lines.filter(ok).map(f))].sort((a, b) => a - b); return v.length ? ' ' + v.join('/') + '%' : ''; };
+    const je = split ? [['Asset / Expenses', T.B, null], ['VAT Current Account' + lrp(l => l.vat > 0, l => l.v), T.vat, null]] : [['Asset / Expenses', T.gross, null]];
+    const incV = Math.round((T.vat - T.vds) * 100) / 100 > 0 ? ' (including VAT' + lrp(l => l.vat > 0 && l.kind === 'vat', l => l.v) + ')' : '';
+    je.push(hasAdv ? ['Supplier account (balance payable)' + incV, null, T.pay] : ['Supplier account' + incV, null, T.net]);
     if (hasAdv) je.push(['Advance to Supplier (adjusted)', null, T.adv]);
-    je.push(['WHT payable', null, T.tds]);
-    if (hasVds) je.push(['VDS payable', null, T.vds]);
+    je.push(['WHT payable' + lrp(l => l.tds > 0, l => l.t), null, T.tds]);
+    if (hasVds) je.push(['VDS payable' + lrp(l => l.vds > 0, l => l.v), null, T.vds]);
     const showJe = $('pvJe').checked, showSign = $('pvSign').checked;
     $('sheet').className = 'sheet ' + $('pvOrient').value;
     const pf = 'font-family:Inter,Arial,sans-serif;font-size:7.5pt;color:#444';
@@ -2058,9 +2070,13 @@ html body .helpc .qrcap b{font-size:11.5px}
           <td class="n">${fmt(l.B)}</td><td class="n">${fmt(l.vat)}</td><td class="n">${fmt(l.gross)}</td><td class="n">${fmt(l.tds)}</td><td class="n">${fmt(l.net)}</td></tr>`).join('')}</tbody>
         <tfoot><tr><td colspan="5">Total</td><td class="n">${fmt(T.B)}</td><td class="n">${fmt(T.vat)}</td><td class="n">${fmt(T.gross)}</td><td class="n">${fmt(T.tds)}</td><td class="n">${fmt(T.net)}</td></tr></tfoot>
         </table>`;
-    const fsRows = [['Total invoice value', T.gross], ['Total VAT/VDS on invoice', T.vat], ['Total WHT (deposit to Income Tax)', T.tds]];
-    if (hasVds) fsRows.push(['Total VDS (deposit to VAT)', T.vds]);
-    fsRows.push(['Net payable to supplier', T.net, hasAdv ? '' : 'key']);
+    const rateList = (rows, f) => [...new Set(rows.map(f))].sort((x, y) => x - y).map(x => String(x)).join('/') + '%';
+    const inclParts = [T.vat > 0 ? 'VAT ' + rateList(D.lines.filter(l => l.vat > 0), l => l.v) : '', T.tds > 0 ? 'WHT ' + rateList(D.lines.filter(l => l.tds > 0), l => l.t) : ''].filter(Boolean);
+    const vatPaidRows = D.lines.filter(l => l.kind === 'vat' && l.vat > 0);
+    const vatToSupplier = Math.round((T.vat - T.vds) * 100) / 100 > 0;
+    const fsRows = [['Total invoice value' + (inclParts.length ? ` (including ${inclParts.join(' and ')})` : ''), T.gross], ['Total VAT/VDS' + (T.vat > 0 ? ' ' + rateList(D.lines.filter(l => l.vat > 0), l => l.v) : '') + ' on base value', T.vat], ['Total WHT' + (T.tds > 0 ? ' ' + rateList(D.lines.filter(l => l.tds > 0), l => l.t) : '') + ' (deposit to Income Tax)', T.tds]];
+    if (hasVds) fsRows.push(['Total VDS ' + rateList(D.lines.filter(l => l.kind === 'vds' && l.vat > 0), l => l.v) + ' (deposit to VAT)', T.vds]);
+    fsRows.push(['Net payable to supplier' + (vatToSupplier && vatPaidRows.length ? ` (including VAT ${rateList(vatPaidRows, l => l.v)})` : ''), T.net, hasAdv ? '' : 'key']);
     if (hasAdv) fsRows.push(['Less: Advance adjusted', T.adv, ''], ['Balance payable after advance', T.pay, 'key']);
     fsRows.push(['Total amount to deposit with government', T.tds + T.vds, 'key']);
     const summary = `
@@ -2261,12 +2277,14 @@ html body .helpc .qrcap b{font-size:11.5px}
     });
     ws.getRow(kv).height = 26;
 
+    const lrx = (ok, f) => { const v = [...new Set(D.lines.filter(ok).map(f))].sort((a, b) => a - b); return v.length ? ' ' + v.join('/') + '%' : ''; };
+    const incVx = Math.round((D.T.vat - D.T.vds) * 100) / 100 > 0 ? ' (including VAT' + lrx(l => l.vat > 0 && l.kind === 'vat', l => l.v) + ')' : '';
     const jr = s0 + 1;
     const jrows = [['Account', 'Debit', 'Credit']].concat([
-      ...((window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', {formula:`F${tr}`, result:D.T.B}, null], ['VAT Current Account', {formula:`G${tr}`, result:D.T.vat}, null]].filter(r => r[0] !== 'VAT Current Account' || D.T.vat) : [['Asset / Expenses', {formula:`H${tr}`, result:D.T.gross}, null]]),
-      ...(D.T.adv > 0 ? [['Supplier account (balance payable)', null, {formula:`D${s0 + 6}`, result:D.T.pay}], ['Advance to Supplier (adjusted)', null, {formula:`D${s0 + 5}`, result:D.T.adv}]] : [['Supplier account', null, {formula:`J${tr}`, result:D.T.net}]]),
-      ['WHT payable', null, {formula:`I${tr}`, result:D.T.tds}],
-    ], D.T.vds > 0 ? [['VDS payable', null, {formula:vdsF, result:D.T.vds}]] : []);
+      ...((window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', {formula:`F${tr}`, result:D.T.B}, null], ['VAT Current Account' + lrx(l => l.vat > 0, l => l.v), {formula:`G${tr}`, result:D.T.vat}, null]].filter(r => !r[0].startsWith('VAT Current Account') || D.T.vat) : [['Asset / Expenses', {formula:`H${tr}`, result:D.T.gross}, null]]),
+      ...(D.T.adv > 0 ? [['Supplier account (balance payable)' + incVx, null, {formula:`D${s0 + 6}`, result:D.T.pay}], ['Advance to Supplier (adjusted)', null, {formula:`D${s0 + 5}`, result:D.T.adv}]] : [['Supplier account' + incVx, null, {formula:`J${tr}`, result:D.T.net}]]),
+      ['WHT payable' + lrx(l => l.tds > 0, l => l.t), null, {formula:`I${tr}`, result:D.T.tds}],
+    ], D.T.vds > 0 ? [['VDS payable' + lrx(l => l.vds > 0, l => l.v), null, {formula:vdsF, result:D.T.vds}]] : []);
     jrows.forEach((row, i) => {
       const r = jr + i; ws.mergeCells(`G${r}:H${r}`);
       ws.getCell(`G${r}`).value = row[0]; ws.getCell(`I${r}`).value = row[1]; ws.getCell(`J${r}`).value = row[2];
