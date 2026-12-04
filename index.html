@@ -952,9 +952,9 @@ html body :is(#single,#multiple) .actionbar .btn:disabled{opacity:.45;cursor:not
 
       <div class="sec-h">Invoice calculation</div>
       <div class="lines">
-        <div class="ln"><label for="s_base">Base value<span class="sub">excluding VAT</span></label><input id="s_base" class="amt" data-k="base" type="text" inputmode="decimal"></div>
-        <div class="ln" id="s_lnRate"><label for="s_rateAmt"><span id="s_rateAmtLbl">VDS amount</span><span class="sub" id="s_rateAmtSub"></span></label><input id="s_rateAmt" class="amt" data-k="rateAmt" type="text" inputmode="decimal"></div>
         <div class="ln"><label for="s_gross">Invoice total<span class="sub">including VAT</span></label><input id="s_gross" class="amt" data-k="gross" type="text" inputmode="decimal"></div>
+        <div class="ln" id="s_lnRate"><label for="s_rateAmt"><span id="s_rateAmtLbl">VDS amount</span><span class="sub" id="s_rateAmtSub"></span></label><input id="s_rateAmt" class="amt" data-k="rateAmt" type="text" inputmode="decimal"></div>
+        <div class="ln"><label for="s_base">Base value<span class="sub">excluding VAT</span></label><input id="s_base" class="amt" data-k="base" type="text" inputmode="decimal"></div>
         <div class="ln ded"><label for="s_tdsAmt">WHT amount<span class="sub" id="s_tdsSub"></span></label><input id="s_tdsAmt" class="amt" data-k="tdsAmt" type="text" inputmode="decimal"></div>
         <div class="ln ro"><span class="lbl" style="margin:0;font-weight:500">Total to deposit with government</span><span class="v" id="s_gov">0.00</span></div>
       </div>
@@ -1092,9 +1092,9 @@ html body :is(#single,#multiple) .actionbar .btn:disabled{opacity:.45;cursor:not
           <th>WHT %<span class="hint">from header</span><button type="button" class="cc" data-col="tds" aria-label="Copy WHT % column">Copy</button></th>
           <th>VAT/VDS %<span class="hint">from header</span><button type="button" class="cc" data-col="rate" aria-label="Copy VAT/VDS % column">Copy</button></th>
           <th>VAT / VDS<span class="hint">from header</span><button type="button" class="cc" data-col="kind" aria-label="Copy VAT / VDS column">Copy</button></th>
-          <th>Base value<span class="hint">excl. VAT</span><button type="button" class="cc" data-col="base" aria-label="Copy Base value column">Copy</button></th>
-          <th>VAT/VDS amount<span class="hint">VDS is deducted</span><button type="button" class="cc" data-col="vat" aria-label="Copy VAT/VDS amount column">Copy</button></th>
           <th>Invoice total<span class="hint">incl. VAT</span><button type="button" class="cc" data-col="gross" aria-label="Copy Invoice total column">Copy</button></th>
+          <th>VAT/VDS amount<span class="hint">VDS is deducted</span><button type="button" class="cc" data-col="vat" aria-label="Copy VAT/VDS amount column">Copy</button></th>
+          <th>Base value<span class="hint">excl. VAT</span><button type="button" class="cc" data-col="base" aria-label="Copy Base value column">Copy</button></th>
           <th>WHT amount<span class="hint">deducted</span><button type="button" class="cc" data-col="tdsAmt" aria-label="Copy WHT amount column">Copy</button></th>
           <th>Net payable to supplier<span class="hint">after WHT / VDS</span><button type="button" class="cc" data-col="net" aria-label="Copy Net payable to supplier column">Copy</button></th>
           <th><span class="hint">&nbsp;</span></th>
@@ -1104,7 +1104,7 @@ html body :is(#single,#multiple) .actionbar .btn:disabled{opacity:.45;cursor:not
       <tfoot>
         <tr>
           <td class="l" colspan="5" id="fCount">Total</td>
-          <td class="ti"><input id="fBase" class="tot" data-k="base" type="text" inputmode="decimal" aria-label="Total base value, type to allocate across lines"></td><td class="ti"><input id="fRate" class="tot" data-k="rateAmt" type="text" inputmode="decimal" aria-label="Total VAT or VDS amount, type to allocate across lines"></td><td class="ti"><input id="fGross" class="tot" data-k="gross" type="text" inputmode="decimal" aria-label="Total invoice total, type to allocate across lines"></td><td class="ti"><input id="fTds" class="tot" data-k="tdsAmt" type="text" inputmode="decimal" aria-label="Total WHT amount, type to allocate across lines"></td><td class="ti"><input id="fNet" class="tot" data-k="net" type="text" inputmode="decimal" aria-label="Total net payable to supplier, type to allocate across lines"></td><td></td>
+          <td class="ti"><input id="fGross" class="tot" data-k="gross" type="text" inputmode="decimal" aria-label="Total invoice total, type to allocate across lines"></td><td class="ti"><input id="fRate" class="tot" data-k="rateAmt" type="text" inputmode="decimal" aria-label="Total VAT or VDS amount, type to allocate across lines"></td><td class="ti"><input id="fBase" class="tot" data-k="base" type="text" inputmode="decimal" aria-label="Total base value, type to allocate across lines"></td><td class="ti"><input id="fTds" class="tot" data-k="tdsAmt" type="text" inputmode="decimal" aria-label="Total WHT amount, type to allocate across lines"></td><td class="ti"><input id="fNet" class="tot" data-k="net" type="text" inputmode="decimal" aria-label="Total net payable to supplier, type to allocate across lines"></td><td></td>
         </tr>
       </tfoot>
     </table>
@@ -1637,9 +1637,9 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
         <td><div class="rt"><input data-k="ltds" type="text" inputmode="decimal" aria-label="Line ${i+1} WHT rate"><button type="button" data-act="rtds" title="Use header rate">Header</button></div></td>
         <td><div class="rt"><input data-k="lrate" type="text" inputmode="decimal" aria-label="Line ${i+1} VAT or VDS rate"><button type="button" data-act="rrate" title="Use header rate">Header</button></div></td>
         <td><div class="rt"><select data-k="lkind" aria-label="Line ${i+1} VAT or VDS"><option value="vds">VDS</option><option value="vat">VAT</option></select><button type="button" data-act="rkind" title="Use header setting">Header</button></div></td>
-        <td><input class="amt" data-k="base" type="text" inputmode="decimal" aria-label="Line ${i+1} base value"></td>
-        <td class="vcell"><input class="amt" data-k="rateAmt" type="text" inputmode="decimal" aria-label="Line ${i+1} VAT or VDS amount"></td>
         <td><input class="amt" data-k="gross" type="text" inputmode="decimal" aria-label="Line ${i+1} invoice total"></td>
+        <td class="vcell"><input class="amt" data-k="rateAmt" type="text" inputmode="decimal" aria-label="Line ${i+1} VAT or VDS amount"></td>
+        <td><input class="amt" data-k="base" type="text" inputmode="decimal" aria-label="Line ${i+1} base value"></td>
         <td class="ded"><input class="amt" data-k="tdsAmt" type="text" inputmode="decimal" aria-label="Line ${i+1} WHT amount"></td>
         <td class="pay"><input class="amt" data-k="net" type="text" inputmode="decimal" aria-label="Line ${i+1} net payable to supplier"></td>
         <td class="lnact"><button type="button" class="lb add" data-act="ins" title="Insert a line below" aria-label="Insert line after line ${i+1}">+</button><button type="button" class="lb del" data-act="del" title="Delete this line" aria-label="Delete line ${i+1}">−</button></td>
@@ -1777,7 +1777,7 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
     keepGross(() => { L[{rtds:'tds', rrate:'rate', rkind:'kind'}[b.dataset.act]] = null; L.adj = 0; }); update();
   });
   // paste a column (or block) of values copied from Excel: fills down from this row, adds lines as needed
-  const cols = ['desc','ltds','lrate','lkind','base','rateAmt','gross','tdsAmt','net'];
+  const cols = ['desc','ltds','lrate','lkind','gross','rateAmt','base','tdsAmt','net'];
   const amtCols = ['base','rateAmt','gross','tdsAmt','net'];
   const clean = s => String(s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d))
     .replace(/(BDT|Tk\.?|৳|%)/gi, '').replace(/^\((.*)\)$/, '-$1').trim();
@@ -1983,10 +1983,10 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
   });
 
   $('copy').addEventListener('click', async () => {
-        const head = ['#','Description','WHT %','VAT/VDS %','VAT or VDS','Base value','VAT/VDS amount','Invoice total','WHT amount','Net payable to supplier'];
-    const body = S.lines.map((L,i) => { const F = calc(L); return [i+1, L.desc.replace(/[\t\n]/g,' '), rateOut(lineT(L)*100), rateOut(lineV(L)*100), lineK(L).toUpperCase(), numOut(F.B), numOut(F.vatAmt), numOut(F.gross), numOut(F.tdsAmt), numOut(F.net)]; });
+        const head = ['#','Description','WHT %','VAT/VDS %','VAT or VDS','Invoice total','VAT/VDS amount','Base value','WHT amount','Net payable to supplier'];
+    const body = S.lines.map((L,i) => { const F = calc(L); return [i+1, L.desc.replace(/[\t\n]/g,' '), rateOut(lineT(L)*100), rateOut(lineV(L)*100), lineK(L).toUpperCase(), numOut(F.gross), numOut(F.vatAmt), numOut(F.B), numOut(F.tdsAmt), numOut(F.net)]; });
     const T = lastTotals;
-    const foot = ['', 'Total', '', '', '', numOut(T.B), numOut(T.vatAmt), numOut(T.gross), numOut(T.tdsAmt), numOut(T.net)];
+    const foot = ['', 'Total', '', '', '', numOut(T.gross), numOut(T.vatAmt), numOut(T.B), numOut(T.tdsAmt), numOut(T.net)];
     const advRows = T.adv > 0 ? [['', 'Less: Advance adjusted', '', '', '', '', '', '', '', numOut(T.adv)], ['', 'Balance payable after advance', '', '', '', '', '', '', '', numOut(T.pay)]] : [];
     const bl = window.__tvBill ? window.__tvBill('multiple') : {};
     const pre = [bl.supplier ? [`Supplier Code-Name: ${bl.supplier}`] : null, bl.billNo ? [`Bill no.: ${bl.billNo}`] : null, bl.billDate ? [`Bill date: ${bl.billDateText}`] : null,
@@ -2056,19 +2056,19 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
       @bottom-right{content:"Page " counter(page) " of " counter(pages);${pf}}}`;
     const details = single ? `
         <table class="bd"><thead><tr><th class="l">Item</th><th>Rate</th><th>Amount</th></tr></thead><tbody>
-          <tr><td>Base value (amount excluding VAT)</td><td class="c">—</td><td class="n">${fmt(T.B)}</td></tr>
-          <tr><td>${L0.kind === 'vds' ? 'VDS amount' : 'VAT amount'}</td><td class="c">${esc(L0.v)}%</td><td class="n">${fmt(T.vat)}</td></tr>
           <tr class="hl"><td>Invoice total</td><td class="c"></td><td class="n">${fmt(T.gross)}</td></tr>
+          <tr><td>${L0.kind === 'vds' ? 'VDS amount' : 'VAT amount'}</td><td class="c">${esc(L0.v)}%</td><td class="n">${fmt(T.vat)}</td></tr>
+          <tr><td>Base value (amount excluding VAT)</td><td class="c">—</td><td class="n">${fmt(T.B)}</td></tr>
           <tr><td>Less: WHT (on ${D.tdsBase ? 'amount excluding VAT' : 'amount including VAT'})</td><td class="c">${esc(L0.t)}%</td><td class="n">${fmt(T.tds)}</td></tr>
           ${hasVds ? `<tr><td>Less: VDS deducted at source</td><td class="c">${esc(L0.v)}%</td><td class="n">${fmt(T.vds)}</td></tr>` : ''}
           <tr class="hl"><td>Net payable to supplier</td><td class="c"></td><td class="n">${fmt(T.net)}</td></tr>
           ${hasAdv ? `<tr><td>Less: Advance adjusted (paid earlier to supplier)</td><td class="c"></td><td class="n">${fmt(T.adv)}</td></tr>
           <tr class="hl"><td>Balance payable after advance</td><td class="c"></td><td class="n">${fmt(T.pay)}</td></tr>` : ''}
         </tbody></table>` : `
-        <table><thead><tr><th style="width:26px">Sl.</th><th class="l">Description</th><th>WHT rate %</th><th>VAT/VDS rate %</th><th>VAT / VDS</th><th>Base value</th><th>VAT/VDS amount</th><th>Invoice total</th><th>WHT amount</th><th>Net payable to supplier</th></tr></thead>
+        <table><thead><tr><th style="width:26px">Sl.</th><th class="l">Description</th><th>WHT rate %</th><th>VAT/VDS rate %</th><th>VAT / VDS</th><th>Invoice total</th><th>VAT/VDS amount</th><th>Base value</th><th>WHT amount</th><th>Net payable to supplier</th></tr></thead>
         <tbody>${D.lines.map((l,i) => `<tr><td class="c">${i+1}</td><td>${esc(l.desc)}</td><td class="n">${esc(l.t)}%</td><td class="n">${esc(l.v)}%</td><td class="c">${l.kind.toUpperCase()}</td>
-          <td class="n">${fmt(l.B)}</td><td class="n">${fmt(l.vat)}</td><td class="n">${fmt(l.gross)}</td><td class="n">${fmt(l.tds)}</td><td class="n">${fmt(l.net)}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><td colspan="5">Total</td><td class="n">${fmt(T.B)}</td><td class="n">${fmt(T.vat)}</td><td class="n">${fmt(T.gross)}</td><td class="n">${fmt(T.tds)}</td><td class="n">${fmt(T.net)}</td></tr></tfoot>
+          <td class="n">${fmt(l.gross)}</td><td class="n">${fmt(l.vat)}</td><td class="n">${fmt(l.B)}</td><td class="n">${fmt(l.tds)}</td><td class="n">${fmt(l.net)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td colspan="5">Total</td><td class="n">${fmt(T.gross)}</td><td class="n">${fmt(T.vat)}</td><td class="n">${fmt(T.B)}</td><td class="n">${fmt(T.tds)}</td><td class="n">${fmt(T.net)}</td></tr></tfoot>
         </table>`;
     const rateList = (rows, f) => [...new Set(rows.map(f))].sort((x, y) => x - y).map(x => String(x)).join('/') + '%';
     const inclParts = [T.vat > 0 ? 'VAT ' + rateList(D.lines.filter(l => l.vat > 0), l => l.v) : '', T.tds > 0 ? 'WHT ' + rateList(D.lines.filter(l => l.tds > 0), l => l.t) : ''].filter(Boolean);
@@ -2211,7 +2211,7 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
     });
 
 
-    const head = ['#', 'Description', 'WHT %', 'VAT/VDS %', 'VAT / VDS', 'Base value', 'VAT/VDS amount', 'Invoice total', 'WHT amount', 'Net payable to supplier'];
+    const head = ['#', 'Description', 'WHT %', 'VAT/VDS %', 'VAT / VDS', 'Invoice total', 'VAT/VDS amount', 'Base value', 'WHT amount', 'Net payable to supplier'];
     const hr = ws.getRow(HR); hr.values = head; hr.height = 32;
     hr.eachCell(c => { c.font = {bold:true, color:{argb:'FF12395F'}, size:10}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:HEAD}};
       c.alignment = {vertical:'middle', horizontal:'center', wrapText:true}; c.border = box; });
@@ -2219,7 +2219,7 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
     const first = HR + 1;
     D.lines.forEach((l, i) => {
       const r = ws.getRow(first + i);
-      r.values = [i + 1, l.desc || '', l.t / 100, l.v / 100, l.kind.toUpperCase(), l.B, l.vat, l.gross, l.tds, l.net];
+      r.values = [i + 1, l.desc || '', l.t / 100, l.v / 100, l.kind.toUpperCase(), l.gross, l.vat, l.B, l.tds, l.net];
       r.eachCell({includeEmpty:true}, (c, n) => {
         c.border = box; c.font = {size:10, color:{argb:'FF000000'}, bold:n === 10};
         if (n >= 6) c.numFmt = NUM; if (n === 3 || n === 4) c.numFmt = PCT;
@@ -2229,7 +2229,7 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
     });
     const last = first + D.lines.length - 1, tr = last + 1;
     ws.mergeCells(`A${tr}:E${tr}`); ws.getCell(`A${tr}`).value = `Total (${D.lines.length} line${D.lines.length === 1 ? '' : 's'})`;
-    const tot = {F:D.T.B, G:D.T.vat, H:D.T.gross, I:D.T.tds, J:D.T.net};
+    const tot = {F:D.T.gross, G:D.T.vat, H:D.T.B, I:D.T.tds, J:D.T.net};
     for (const col of 'FGHIJ') ws.getCell(`${col}${tr}`).value = {formula:`SUM(${col}${first}:${col}${last})`, result:tot[col]};
     ws.getRow(tr).eachCell({includeEmpty:true}, (c, n) => { if (n > 10) return;
       c.font = {bold:true, size:10.5}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:GREY}};
@@ -2244,7 +2244,7 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
     title(`B${s0}`, 'Summary'); title(`G${s0}`, 'Journal entry');
     const vdsF = `SUMIF(E${first}:E${last},"VDS",G${first}:G${last})`;
     const sum = [
-      ['Invoice total', `H${tr}`, D.T.gross],
+      ['Invoice total', `F${tr}`, D.T.gross],
       ['Less: WHT (deposit to Income Tax)', `I${tr}`, D.T.tds],
       ['Less: VDS (deposit to VAT)', vdsF, D.T.vds],
       ['Net payable to supplier', `J${tr}`, D.T.net],
@@ -2263,7 +2263,7 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
     });
 
     // settlement boxes (linked to the summary)
-    const kpi = [['A','B','Invoice total',`H${tr}`,D.T.gross,'F6F9FD','12395F','thin','8AA4BF'],
+    const kpi = [['A','B','Invoice total',`F${tr}`,D.T.gross,'F6F9FD','12395F','thin','8AA4BF'],
       ['C','E','WHT + VDS deducted',`I${tr}+${vdsF}`,r2x(D.T.tds + D.T.vds),'FDF1F1','8F2A2A','thin','D9A3A3'],
       ['F','G','Advance adjusted',`D${s0 + 5}`,D.T.adv,'FFF6E0','7A5200','dashed','7A5200'],
       ['H','J','Balance payable after advance',`D${s0 + 6}`,D.T.pay,'DCEBFB','0A3D73','medium','0A3D73']];
@@ -2281,7 +2281,7 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
     const incVx = Math.round((D.T.vat - D.T.vds) * 100) / 100 > 0 ? ' (including VAT' + lrx(l => l.vat > 0 && l.kind === 'vat', l => l.v) + ')' : '';
     const jr = s0 + 1;
     const jrows = [['Account', 'Debit', 'Credit']].concat([
-      ...((window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', {formula:`F${tr}`, result:D.T.B}, null], ['VAT Current Account' + lrx(l => l.vat > 0, l => l.v), {formula:`G${tr}`, result:D.T.vat}, null]].filter(r => !r[0].startsWith('VAT Current Account') || D.T.vat) : [['Asset / Expenses', {formula:`H${tr}`, result:D.T.gross}, null]]),
+      ...((window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', {formula:`H${tr}`, result:D.T.B}, null], ['VAT Current Account' + lrx(l => l.vat > 0, l => l.v), {formula:`G${tr}`, result:D.T.vat}, null]].filter(r => !r[0].startsWith('VAT Current Account') || D.T.vat) : [['Asset / Expenses', {formula:`F${tr}`, result:D.T.gross}, null]]),
       ...(D.T.adv > 0 ? [['Supplier account (balance payable)' + incVx, null, {formula:`D${s0 + 6}`, result:D.T.pay}], ['Advance to Supplier (adjusted)', null, {formula:`D${s0 + 5}`, result:D.T.adv}]] : [['Supplier account' + incVx, null, {formula:`J${tr}`, result:D.T.net}]]),
       ['WHT payable' + lrx(l => l.tds > 0, l => l.t), null, {formula:`I${tr}`, result:D.T.tds}],
     ], D.T.vds > 0 ? [['VDS payable' + lrx(l => l.vds > 0, l => l.v), null, {formula:vdsF, result:D.T.vds}]] : []);
