@@ -1951,15 +1951,15 @@ html body #multiple #grid thead th .cc{display:block;margin:4px auto 0!important
 
   $('copy').addEventListener('click', async () => {
         const head = ['#','Description','WHT %','VAT/VDS %','VAT or VDS','Base value','VAT/VDS amount','Invoice total','WHT amount','Net payable to supplier'];
-    const body = S.lines.map((L,i) => { const F = calc(L); return [i+1, L.desc.replace(/[\t\n]/g,' '), r2(lineT(L)*100), r2(lineV(L)*100), lineK(L).toUpperCase(), r2(F.B), r2(F.vatAmt), r2(F.gross), r2(F.tdsAmt), r2(F.net)]; });
+    const body = S.lines.map((L,i) => { const F = calc(L); return [i+1, L.desc.replace(/[\t\n]/g,' '), rateOut(lineT(L)*100), rateOut(lineV(L)*100), lineK(L).toUpperCase(), numOut(F.B), numOut(F.vatAmt), numOut(F.gross), numOut(F.tdsAmt), numOut(F.net)]; });
     const T = lastTotals;
-    const foot = ['', 'Total', '', '', '', r2(T.B), r2(T.vatAmt), r2(T.gross), r2(T.tdsAmt), r2(T.net)];
-    const advRows = T.adv > 0 ? [['', 'Less: Advance adjusted', '', '', '', '', '', '', '', r2(T.adv)], ['', 'Balance payable after advance', '', '', '', '', '', '', '', r2(T.pay)]] : [];
+    const foot = ['', 'Total', '', '', '', numOut(T.B), numOut(T.vatAmt), numOut(T.gross), numOut(T.tdsAmt), numOut(T.net)];
+    const advRows = T.adv > 0 ? [['', 'Less: Advance adjusted', '', '', '', '', '', '', '', numOut(T.adv)], ['', 'Balance payable after advance', '', '', '', '', '', '', '', numOut(T.pay)]] : [];
     const bl = window.__tvBill ? window.__tvBill('multiple') : {};
     const pre = [bl.supplier ? [`Supplier Code-Name: ${bl.supplier}`] : null, bl.billNo ? [`Bill no.: ${bl.billNo}`] : null, bl.billDate ? [`Bill date: ${bl.billDateText}`] : null,
       S.hdr.ref.trim() ? [`Reference: ${S.hdr.ref.trim()}`] : null, []].filter(Boolean);
     const txt = [...pre, head, ...body, foot, ...advRows].map(r => r.join('\t')).join('\n');
-    try { await navigator.clipboard.writeText(txt); say('Table copied. Paste it into Excel.'); }
+    try { await navigator.clipboard.writeText(txt); say('Table copied in the column copy format. Paste it into Excel.'); }
     catch(e) { say('Copy was blocked by the browser. Select the table and copy it manually.', true); }
   });
 
