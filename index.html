@@ -1030,6 +1030,7 @@ html body :is(#single,#multiple) .actionbar .btn:disabled{opacity:.45;cursor:not
         <div>
       <label for="tds">WHT rate %</label>
       <input id="tds" type="text" inputmode="decimal">
+      <div class="chips" id="tdsChips"></div>
     </div>
         <div>
       <span class="lbl">VAT or VDS? <span class="hint">(default for lines)</span></span>
@@ -1658,6 +1659,7 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
     document.querySelectorAll('#alloc button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (h.alloc || 'ratio')));
     $('rateLbl').textContent = vds ? 'VDS rate %' : 'VAT rate %';
     $('rateChips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', parseFloat(b.dataset.v) === parse(h.rate)));
+    $('tdsChips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', parseFloat(b.dataset.v) === parse(h.tds)));
     const s = services[h.svc];
     $('svcInfo').textContent = s[2] !== null ? `${s[4] === 'sap' ? '' : s[0] + ' · '}${s[1]} · default WHT ${s[2]}%` + (s[3] === null ? ' · VAT/VDS rate depends on the case' : ` · default VAT/VDS ${s[3]}%`) : 'Custom rates: enter your own WHT and VAT/VDS rates.';
 
@@ -1900,6 +1902,12 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
   $('rateChips').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     $('rate').value = b.dataset.v; $('rate').dispatchEvent(new Event('input'));
+  });
+  // quick-pick WHT rates, same as the single invoice tab
+  $('tdsChips').innerHTML = [0, 2, 3, 5, 7.5, 10, 15].map(v => `<button type="button" data-v="${v}">${v}%</button>`).join('');
+  $('tdsChips').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $('tds').value = b.dataset.v; $('tds').dispatchEvent(new Event('input'));
   });
   $('kind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.hdr.kind = b.dataset.v; clearAdj(); update(); });
   $('alloc').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.hdr.alloc = b.dataset.v; say(b.dataset.v === 'equal' ? 'Totals you type will be shared equally across the lines.' : 'Totals you type will be shared in the ratio of the current line values.'); update(); });
