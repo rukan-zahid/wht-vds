@@ -1312,7 +1312,7 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
     + `<optgroup label="Other (reference rates, not in SAP list)">${idx('ref').map(opt).join('')}</optgroup>`;
   const A1s = services.findIndex(s => s[1] === 'SAP code A1');
 
-  const presets = {tds:[2,3,5,7.5,10,15], rate:[0,2,5,7.5,10,15]};
+  const presets = {tds:[0,2,3,5,7.5,10,15], rate:[0,2,5,7.5,10,15]};
 
   const KEY = 'tdsvds-single-v4';
   const defaults = {B:100000, adv:0, tds:5, rate:15, kind:'vat', tdsBase:true, ref:'', svc:A1s};
