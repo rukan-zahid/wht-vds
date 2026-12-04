@@ -755,7 +755,10 @@ html body #multiple #grid .rt input.ovr,html body #multiple #grid .rt select.ovr
 html body #multiple #grid .rt button{color:var(--ovrb);border-color:var(--ovrb);background:transparent}
 html body #multiple #grid .del{color:var(--mute)}
 html body #multiple #grid .cc{display:inline-block;margin:4px 0 0 4px;color:var(--pr)}
-html body #multiple #grid thead th:is(.l) .cc{margin-left:0}
+html body #multiple #grid thead th{text-align:center!important}
+html body #multiple #grid thead th .hint{display:block;text-align:center}
+html body #multiple #grid thead th .cc{display:block;margin:4px auto 0!important}
+html body #multiple #grid thead th:is(.l) .cc{margin-left:auto}
 /* the line number and description stay visible while the table scrolls sideways */
 html body #multiple #grid :is(th,td):nth-child(1){position:sticky;left:0;z-index:2;min-width:40px;width:40px}
 html body #multiple #grid :is(th,td):nth-child(2){position:sticky;left:40px;z-index:2;box-shadow:1px 0 0 var(--line2),6px 0 8px -6px rgba(29,45,62,.25)}
@@ -1085,7 +1088,7 @@ html body :is(#single,#multiple) .actionbar .btn:disabled{opacity:.45;cursor:not
       <thead>
         <tr>
           <th class="l">#</th>
-          <th class="l" style="min-width:220px">Description<button type="button" class="cc" data-col="desc" aria-label="Copy Description column">Copy</button></th>
+          <th class="l" style="min-width:220px">Description<span class="hint">item or service</span><button type="button" class="cc" data-col="desc" aria-label="Copy Description column">Copy</button></th>
           <th>WHT %<span class="hint">from header</span><button type="button" class="cc" data-col="tds" aria-label="Copy WHT % column">Copy</button></th>
           <th>VAT/VDS %<span class="hint">from header</span><button type="button" class="cc" data-col="rate" aria-label="Copy VAT/VDS % column">Copy</button></th>
           <th>VAT / VDS<span class="hint">from header</span><button type="button" class="cc" data-col="kind" aria-label="Copy VAT / VDS column">Copy</button></th>
@@ -1093,7 +1096,7 @@ html body :is(#single,#multiple) .actionbar .btn:disabled{opacity:.45;cursor:not
           <th>VAT/VDS amount<span class="hint">VDS is deducted</span><button type="button" class="cc" data-col="vat" aria-label="Copy VAT/VDS amount column">Copy</button></th>
           <th>Invoice total<span class="hint">incl. VAT</span><button type="button" class="cc" data-col="gross" aria-label="Copy Invoice total column">Copy</button></th>
           <th>WHT amount<span class="hint">deducted</span><button type="button" class="cc" data-col="tdsAmt" aria-label="Copy WHT amount column">Copy</button></th>
-          <th>Net payable to supplier<button type="button" class="cc" data-col="net" aria-label="Copy Net payable to supplier column">Copy</button></th>
+          <th>Net payable to supplier<span class="hint">after WHT / VDS</span><button type="button" class="cc" data-col="net" aria-label="Copy Net payable to supplier column">Copy</button></th>
           <th><span class="hint">&nbsp;</span></th>
         </tr>
       </thead>
@@ -1163,7 +1166,10 @@ html body :is(#single,#multiple) .actionbar .btn:disabled{opacity:.45;cursor:not
   </div>
   <div class="pvscroll"><div class="sheet land" id="sheet"></div></div>
 </div>
-<style id="pvPage">@page{size:A4 landscape;margin:12mm}</style>
+<style id="pvPage">@page{size:A4 landscape;margin:12mm}html body #multiple #grid thead th{text-align:center!important}
+html body #multiple #grid thead th .hint{display:block;text-align:center}
+html body #multiple #grid thead th .cc{display:block;margin:4px auto 0!important}
+</style>
 
 <script>
 {
