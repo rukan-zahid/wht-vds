@@ -400,6 +400,10 @@ html #multiple #grid .rt input.ovr,html #multiple #grid .rt select.ovr{backgroun
 html #multiple #grid .rt button{min-height:22px;padding:0 6px;font:500 11px Inter,sans-serif;border:1px solid var(--line);border-radius:5px;color:var(--mute);background:var(--field)}
 html #multiple #grid .del{min-height:28px;padding:0 8px;font:500 12px Inter,sans-serif;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--mute)}
 html #multiple #grid .del:hover{color:var(--cr);background:color-mix(in srgb,var(--cr) 10%,transparent)}
+html #multiple #grid td.lnact{white-space:nowrap;text-align:center}
+html #multiple #grid .lb{width:28px;min-width:28px;height:28px;min-height:28px;padding:0;margin:0 2px;font:600 17px/1 Inter,sans-serif;border-radius:7px;border:1px solid var(--line);background:var(--field);color:var(--mute);cursor:pointer}
+html #multiple #grid .lb.add:hover{color:#fff;background:var(--pr);border-color:var(--pr)}
+html #multiple #grid .lb.del:hover{color:#fff;background:var(--cr);border-color:var(--cr)}
 html #multiple #grid .cc{min-height:20px;margin-top:4px;padding:0 6px;font:500 11px Inter,sans-serif;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--mute)}
 html #multiple #grid .cc:hover{border-color:var(--line);color:var(--pr)}
 html #multiple #grid .cc.ok{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -1601,7 +1605,7 @@ html body :is(#single,#multiple) .actionbar .btn:disabled{opacity:.45;cursor:not
         <td><input class="amt" data-k="gross" type="text" inputmode="decimal" aria-label="Line ${i+1} invoice total"></td>
         <td class="ded"><input class="amt" data-k="tdsAmt" type="text" inputmode="decimal" aria-label="Line ${i+1} WHT amount"></td>
         <td class="pay"><input class="amt" data-k="net" type="text" inputmode="decimal" aria-label="Line ${i+1} net payable to supplier"></td>
-        <td><button type="button" class="del" data-act="del" aria-label="Delete line ${i+1}">Delete</button></td>
+        <td class="lnact"><button type="button" class="lb add" data-act="ins" title="Insert a line below" aria-label="Insert line after line ${i+1}">+</button><button type="button" class="lb del" data-act="del" title="Delete this line" aria-label="Delete line ${i+1}">−</button></td>
       </tr>`).join('');
     S.lines.forEach(L => { $('rows').querySelector(`tr[data-id="${L.id}"] [data-k=desc]`).value = L.desc; });
     update();
@@ -1729,6 +1733,7 @@ html body :is(#single,#multiple) .actionbar .btn:disabled{opacity:.45;cursor:not
   rows.addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
     const L = lineOf(b);
+    if (b.dataset.act === 'ins') { const ix = S.lines.indexOf(L); S.lines.splice(ix+1, 0, {id:uid++, desc:'', B:0, tds:null, rate:null, kind:null}); say(''); build(); const nr = rows.children[ix+1]; if (nr) nr.querySelector('[data-k=desc]').focus(); return; }
     if (b.dataset.act === 'del') { S.lines = S.lines.filter(x => x !== L); say(''); build(); return; }
     keepGross(() => { L[{rtds:'tds', rrate:'rate', rkind:'kind'}[b.dataset.act]] = null; L.adj = 0; }); update();
   });
