@@ -1199,6 +1199,10 @@ html body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):not(:checked){backgro
 html body .jcard .gh .jopts label.jtoggle:has(input:checked){background:color-mix(in srgb,#16a34a 16%,var(--panel));border-color:#16a34a;color:var(--ink)}
 html body .jcard .gh .jopts label.jtoggle:has(input:not(:checked)){border-color:var(--line2)}
 html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):checked{background:#22c55e!important}
+/* tax configuration: one line, no % quick buttons on this tab */
+html body #multiple .g-tax .chips{display:none!important}
+@media(min-width:1000px){html body #multiple .g-tax{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:12px}
+html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-overflow:ellipsis}}
 </style>
 
 <script>
