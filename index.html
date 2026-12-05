@@ -901,6 +901,63 @@ html body dialog.billdlg .g-inv{display:grid;grid-template-columns:minmax(0,1fr)
 html body dialog.billdlg .g-inv .f-wide,html body dialog.billdlg .g-inv>div:last-child{grid-column:1/-1}
 html body dialog.billdlg .bd-err{margin:6px 20px 0;color:#dc2626;font:600 12.5px Inter,sans-serif}
 html body dialog.billdlg .bd-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 20px 18px;margin-top:8px;border-top:1px solid var(--line)}
+
+/* ===== Design refinement (Fiori-style, visual only) ===== */
+html body{--radius:10px}
+html body :is(#single,#multiple) :is(.grp,.jcard,.result,.tile,.actionbar){border-radius:var(--radius)}
+/* header */
+html body .helpc summary{transition:transform .15s ease,box-shadow .15s ease}
+html body .helpc summary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(22,163,74,.35)}
+/* Single Line: config + journal on the left, results on the right */
+@media(min-width:861px){
+  html body #single .grid{grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr);grid-template-rows:auto 1fr;column-gap:16px;row-gap:16px}
+  html body #single .rcol{display:contents}
+  html body #single .grid>form.settings{grid-column:1;grid-row:1}
+  html body #single .rcol>.result{grid-column:2;grid-row:1/span 2;margin:0}
+  html body #single .rcol>.s-jcard{grid-column:1;grid-row:2;align-self:start;margin:0}
+}
+html body #single .rcol>.s-jcard{margin-top:16px}
+html body #single .result .sec-h:last-of-type+*{margin-top:0}
+/* section headings: one style everywhere */
+html body :is(#single,#multiple) .sec-h{font:700 11px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+html body :is(#single,#multiple) .gh h3,html body .jcard .gh h3{font:600 14.5px/1.3 Inter,sans-serif;color:var(--ink)}
+/* Multiple Line KPI strip: neutral cards, one primary */
+html body #multiple .tile,html body #multiple .tile.tax{border-top:1px solid var(--line)!important}
+html body #multiple .tile .v{text-align:left}
+html body #multiple .tile.main{border:1px solid color-mix(in srgb,var(--pr) 40%,var(--line))!important;border-left:4px solid var(--pr)!important;background:color-mix(in srgb,var(--pr) 6%,var(--panel))}
+/* journal: full width, note inside the card */
+html body #multiple .je,html body .jcard table.je{max-width:none!important;width:100%!important}
+html body .jcard .jnote{margin:8px 2px 0;font:400 11.5px/1.4 Inter,sans-serif;color:var(--mute)}
+html body .jcard .advnote{margin-top:10px}
+/* table header + totals row */
+html body #multiple #grid thead th{vertical-align:bottom}
+html body #multiple #grid tfoot td,html body #multiple #grid tr.tot td{background:color-mix(in srgb,var(--pr) 4%,var(--panel))}
+/* supplier & invoice pop-up: enterprise form */
+html body dialog.billdlg{border-radius:14px}
+html body dialog.billdlg .bd-body{padding:0}
+html body dialog.billdlg .grp>.gh{display:flex;align-items:center;justify-content:space-between;margin:0;padding:18px 22px 4px;border:0}
+html body dialog.billdlg .grp>.gh h3{font:700 16px/1.3 Inter,sans-serif}
+html body dialog.billdlg .grp>.gh .billclear{border:0;background:none;padding:4px 6px;color:var(--mute);font:500 12.5px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html body dialog.billdlg .grp>.gh .billclear:hover{color:var(--cr,#dc2626)}
+html body dialog.billdlg .bd-sub{margin:0;padding:0 22px 14px;border-bottom:1px solid var(--line);font:400 12.5px/1.4 Inter,sans-serif;color:var(--mute)}
+html body dialog.billdlg .grp>:is(.gstack,.g-inv){padding:16px 22px 4px}
+html body dialog.billdlg .gstack{display:grid;gap:12px}
+html body dialog.billdlg label{font:600 12.5px Inter,sans-serif;color:var(--ink);margin-bottom:5px;display:block}
+html body dialog.billdlg input{height:38px}
+html body dialog.billdlg .bd-foot{background:var(--sub);border-radius:0 0 14px 14px;padding:14px 22px}
+html body dialog.billdlg .bd-err{margin:8px 22px 0}
+
+html body :is(#single,#multiple) dialog.billdlg .grp{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body :is(#single,#multiple) dialog.billdlg .grp>.gh{border:0!important;padding:20px 22px 2px!important;margin:0!important}
+html body :is(#single,#multiple) dialog.billdlg .grp>.gh .billclear{border:0!important;background:none!important;box-shadow:none!important;height:auto!important;min-height:0!important}
+html body :is(#single,#multiple) dialog.billdlg .bd-sub{padding:0 22px 14px!important}
+html body #single .s-jcard table.je td:nth-child(n+2),html body #single .s-jcard table.je th:nth-child(n+2){width:7.6em!important;padding-right:10px!important}
+
+@media(max-width:560px){
+  html body #single #s_kind button,html body #multiple #kind button{font-size:12px!important;padding:0 6px!important;white-space:normal!important;line-height:1.2!important}
+  html body .jcard table.je td:nth-child(n+2),html body .jcard table.je th:nth-child(n+2){width:auto!important;padding-right:8px!important;font-size:12.5px}
+  html body .jcard table.je td:first-child{font-size:12.5px}
+}
 </style>
 <script>try{document.documentElement.dataset.mode=localStorage.getItem('tdsvds-mode')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.mode='dark'}</script>
 </head>
@@ -943,7 +1000,7 @@ html body dialog.billdlg .bd-foot{display:flex;justify-content:flex-end;gap:10px
   <div class="grid">
     <form class="settings" id="s_f" autocomplete="off" onsubmit="return false">
       <div class="grp">
-        <div class="gh"><h3>Supplier &amp; invoice information</h3><button type="button" class="billclear" id="s_billClear" data-mode="single">Clear bill info</button></div>
+        <div class="gh"><h3>Supplier &amp; Invoice Information</h3><button type="button" class="billclear" id="s_billClear" data-mode="single">Clear bill info</button></div>
         <div class="gstack">
           <div>
         <label for="s_supplier">Supplier Code-Name <span class="req">*</span></label>
@@ -1043,7 +1100,7 @@ html body dialog.billdlg .bd-foot{display:flex;justify-content:flex-end;gap:10px
     <section class="card jcard s-jcard"><div class="gh"><h3>Sample journal entry</h3><div class="jopts"><label class="jtoggle"><input type="checkbox" class="jsplit" role="switch"><span>VAT Current Account</span></label><label class="jtoggle"><input type="checkbox" class="jvds" role="switch" data-for="s_kind"><span>Deduct VAT at source (VDS)</span></label></div></div><div class="jwrap"><table class="je">
         <thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead>
         <tbody id="s_je"></tbody>
-      </table></div><p class="advnote" id="s_advNote" hidden></p></section>
+      </table></div><p class="advnote" id="s_advNote" hidden></p><p class="jnote">Sample journal only; use the accounts from your own chart of accounts.</p></section>
     <div class="actionbar toolbar" role="toolbar" aria-label="Reports and preferences">
       <div class="tg" data-g="Reporting"><div class="tb">
         <button class="btn sec xlbtn" type="button" data-xl="single">Export to Excel</button>
@@ -1058,7 +1115,6 @@ html body dialog.billdlg .bd-foot{display:flex;justify-content:flex-end;gap:10px
     </div>
   </div>
 
-  <p class="note">The journal is a sample; use the accounts from your own chart of accounts.</p>
 
   </section>
 
@@ -1066,7 +1122,7 @@ html body dialog.billdlg .bd-foot{display:flex;justify-content:flex-end;gap:10px
   <details class="info"><summary>How this works</summary><p>Set the rates once in the header and every line uses them. Change a line's own WHT rate, VAT/VDS rate or the VAT/VDS choice when it differs (it turns yellow). Type into any amount on a line and the rest of that line is worked out from it. To fill many lines at once, copy a column from Excel, click the first cell and press Ctrl+V. Type a figure into the totals row to share it across the lines, either in proportion to their current values or equally. Under the table, type the advance already paid to the supplier to see the balance payable; or type the balance and the lines are worked back.</p></details>
   <section class="hdr" id="hdr">
     <div class="grp">
-      <div class="gh"><h3>Supplier &amp; invoice information</h3><button type="button" class="billclear" id="billClear" data-mode="multiple">Clear bill info</button></div>
+      <div class="gh"><h3>Supplier &amp; Invoice Information</h3><button type="button" class="billclear" id="billClear" data-mode="multiple">Clear bill info</button></div>
       <div class="g g-inv">
         <div class="f-wide">
       <label for="supplier">Supplier Code-Name <span class="req">*</span></label>
@@ -1199,7 +1255,7 @@ html body dialog.billdlg .bd-foot{display:flex;justify-content:flex-end;gap:10px
       <thead><tr><th class="l">Account</th><th>Debit</th><th>Credit</th></tr></thead>
       <tbody id="je"></tbody>
     </table>
-  </div><p class="advnote" id="advNote" hidden></p></section>
+  </div><p class="advnote" id="advNote" hidden></p><p class="jnote">Sample journal only; use the accounts from your own chart of accounts.</p></section>
   </div>
 
   <div class="actionbar toolbar" role="toolbar" aria-label="Reports and preferences">
@@ -1214,7 +1270,6 @@ html body dialog.billdlg .bd-foot{display:flex;justify-content:flex-end;gap:10px
     </div></div>
   </div>
 
-  <p class="note">The journal is a sample; use the accounts from your own chart of accounts.</p>
 
   </section>
 </main>
@@ -2501,6 +2556,8 @@ html body dialog.billdlg .bd-foot{display:flex;justify-content:flex-end;gap:10px
     const dl = document.createElement('dialog'); dl.className = 'billdlg'; dl.setAttribute('aria-label', 'Supplier and invoice information');
     dl.innerHTML = '<div class="bd-body"></div><p class="bd-err" hidden></p><div class="bd-foot"><button type="button" class="btn ter bd-cancel">Cancel</button><button type="button" class="btn pri bd-go">Continue</button></div>';
     dl.querySelector('.bd-body').appendChild(grp); sec.appendChild(dl);
+    const sub = document.createElement('p'); sub.className = 'bd-sub'; sub.textContent = 'These details appear in the report header. Fields marked * are required.';
+    grp.querySelector('.gh').after(sub);
     dl.querySelector('.bd-cancel').addEventListener('click', () => dl.close());
     dl.addEventListener('click', e => { if (e.target === dl) dl.close(); });
     dl.querySelector('.bd-go').addEventListener('click', () => {
