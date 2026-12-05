@@ -874,6 +874,11 @@ html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):check
 html body #multiple .g-tax .chips{display:none!important}
 @media(min-width:1000px){html body #multiple .g-tax{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:12px}
 html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-overflow:ellipsis}}
+
+.dwrap{position:relative;display:block}.dwrap .billf{padding-right:40px}
+.dwrap .dbtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;background:transparent;font-size:16px;line-height:1;cursor:pointer;border-radius:8px;padding:0}
+.dwrap .dbtn:hover{background:color-mix(in srgb,var(--pr) 12%,transparent)}
+.dwrap .dpk{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 </style>
 <script>try{document.documentElement.dataset.mode=localStorage.getItem('tdsvds-mode')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.mode='dark'}</script>
 </head>
@@ -929,7 +934,7 @@ html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-
         </div>
         <div>
           <label for="s_billDate">Bill date <span class="req">*</span></label>
-          <input id="s_billDate" class="billf" data-f="billDate" type="date">
+          <input id="s_billDate" class="billf" data-f="billDate" type="text">
         </div>
       </div>
           <div>
@@ -1050,7 +1055,7 @@ html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-
     </div>
         <div>
       <label for="billDate">Bill date <span class="req">*</span></label>
-      <input id="billDate" class="billf" data-f="billDate" type="date">
+      <input id="billDate" class="billf" data-f="billDate" type="text">
     </div>
         <div>
       <label for="ref">Reference</label>
@@ -2379,12 +2384,34 @@ html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-
   // bill details per tab, remembered in this browser until changed
   const billIds = {single:{supplier:'s_supplier', billNo:'s_billNo', billDate:'s_billDate'}, multiple:{supplier:'supplier', billNo:'billNo', billDate:'billDate'}};
   const labels = {supplier:'Supplier Code-Name', billNo:'Bill no.', billDate:'Bill date'};
+  window.__parseDmy = t => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((t || '').trim()); if (!m) return ''; const d = +m[1], mo = +m[2], y = +m[3], x = new Date(Date.UTC(y, mo - 1, d)); return (x.getUTCFullYear() === y && x.getUTCMonth() === mo - 1 && x.getUTCDate() === d) ? y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0') : ''; };
   const fmtD = d => { if (!d) return ''; const x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'}).replace(/ /g, '-'); };
   for (const mode in billIds) {
     let saved = {}; try { saved = JSON.parse(localStorage.getItem('tdsvds-bill-' + mode)) || {}; } catch(e) {}
     for (const f in billIds[mode]) {
       const el = document.getElementById(billIds[mode][f]); if (!el) continue;
       el.value = saved[f] || '';
+      if (f === 'billDate') {
+        // dd/mm/yyyy typing with auto slashes, plus a calendar button
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(el.value); if (m) el.value = m[3] + '/' + m[2] + '/' + m[1];
+        el.type = 'text'; el.inputMode = 'numeric'; el.maxLength = 10; el.placeholder = 'dd/mm/yyyy'; el.autocomplete = 'off';
+        el.addEventListener('input', () => {
+          const raw = el.value;
+          // 7/1/2026 gets its zeros first (a single digit before a typed separator), then digits-only formatting
+          let d = raw.replace(/(^|[\/\-.])(\d)(?=[\/\-.])/g, '$10$2').replace(/\D/g, '').slice(0, 8);
+          if (d.length === 1 && +d > 3) d = '0' + d;                       // 5 -> 05
+          if (d.length === 3 && +d[2] > 1) d = d.slice(0, 2) + '0' + d[2];   // 053 -> 05/03
+          let o = d.slice(0, 2); if (d.length > 2) o += '/' + d.slice(2, 4); if (d.length > 4) o += '/' + d.slice(4);
+          if (o !== raw) el.value = o;
+        });
+        const wrap = document.createElement('span'); wrap.className = 'dwrap';
+        el.parentNode.insertBefore(wrap, el); wrap.appendChild(el);
+        const pk = document.createElement('input'); pk.type = 'date'; pk.tabIndex = -1; pk.setAttribute('aria-hidden', 'true'); pk.className = 'dpk';
+        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'dbtn'; bt.setAttribute('aria-label', 'Pick date'); bt.textContent = '\u{1F4C5}';
+        bt.addEventListener('click', () => { const x = window.__parseDmy(el.value); pk.value = x || ''; try { pk.showPicker(); } catch (e) { pk.focus(); } });
+        pk.addEventListener('change', () => { if (pk.value) { const [y, mo, da] = pk.value.split('-'); el.value = da + '/' + mo + '/' + y; el.dispatchEvent(new Event('input', {bubbles:true})); } });
+        wrap.appendChild(pk); wrap.appendChild(bt);
+      }
       el.addEventListener('input', () => {
         el.classList.remove('miss');
         const v = {}; for (const g in billIds[mode]) v[g] = document.getElementById(billIds[mode][g]).value.trim();
@@ -2405,7 +2432,7 @@ html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-
   });
   window.__tvBill = mode => {
     const o = {}; for (const f in billIds[mode]) o[f] = (document.getElementById(billIds[mode][f]).value || '').trim();
-    o.billDateText = fmtD(o.billDate); return o;
+    o.billDate = window.__parseDmy(o.billDate); o.billDateText = fmtD(o.billDate); return o;
   };
 
   // name, supplier, bill no. and bill date are required before Print preview and Export to Excel
@@ -2416,7 +2443,8 @@ html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-
     if (box.value.trim().length < 2) { wrap.classList.add('need'); need.hidden = false; missing.push('your name'); first = box; }
     for (const f in billIds[mode]) {
       const el = document.getElementById(billIds[mode][f]);
-      if (!el.value.trim()) { el.classList.add('miss'); missing.push(labels[f]); first = first || el; }
+      const bad = f === 'billDate' ? !window.__parseDmy(el.value) : !el.value.trim();
+      if (bad) { el.classList.add('miss'); missing.push(f === 'billDate' && el.value.trim() ? 'Bill date as dd/mm/yyyy' : labels[f]); first = first || el; }
     }
     try { if (window.__tv[mode]().T.pay < -0.004) { missing.push('a smaller advance (it is more than the net payable)'); first = first || document.getElementById(mode === 'single' ? 's_adv' : 'adv'); } } catch(err) {}
     if (!missing.length) return;
