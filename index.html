@@ -1421,10 +1421,10 @@ html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-
     const pc = x => ' ' + r2(x * 100) + '%';
     const je = (window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', F.B, null], ['VAT Current Account' + (F.vatAmt ? pc(F.v) : ''), F.vatAmt, null]] : [['Asset / Expenses', F.gross, null]];
     const incV = r2(F.vatAmt - F.vdsAmt) > 0 ? ' (including VAT' + pc(F.v) + ')' : '';
-    je.push(adv > 0 ? ['Supplier account (balance payable)' + incV, null, r2(F.net - adv)] : ['Supplier account' + incV, null, F.net]);
-    if (adv > 0) je.push(['Advance to Supplier (adjusted)', null, adv]);
-    je.push(['WHT payable' + (F.tdsAmt ? pc(F.t) : ''), null, F.tdsAmt]);
     if (kind === 'vds') je.push(['VDS payable' + (F.vdsAmt ? pc(F.v) : ''), null, F.vdsAmt]);
+    je.push(['WHT payable' + (F.tdsAmt ? pc(F.t) : ''), null, F.tdsAmt]);
+    if (adv > 0) je.push(['Advance to Supplier (adjusted)', null, adv]);
+    je.push(adv > 0 ? ['Supplier account (balance payable)' + incV, null, r2(F.net - adv)] : ['Supplier account' + incV, null, F.net]);
     $('je').innerHTML = je.filter(r => (r[1] ?? r[2]) !== 0)
       .map(([a,d,c]) => `<tr><td>${a}</td><td>${d===null?'':fmt(r2(d))}</td><td>${c===null?'':fmt(r2(c))}</td></tr>`).join('')
       + `<tr class="tot"><td>Total</td><td>${fmt(r2(F.gross))}</td><td>${fmt(r2(F.net + F.tdsAmt + F.vdsAmt))}</td></tr>`;
@@ -1702,10 +1702,10 @@ html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-
     const lr = (ok, f) => { const v = [...new Set(S.lines.filter(L => ok(calc(L), L)).map(L => r2(f(L) * 100)))].sort((a, b) => a - b); return v.length ? ' ' + v.join('/') + '%' : ''; };
     const je = (window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', T.B, null], ['VAT Current Account' + lr(F => F.vatAmt > 0, lineV), T.vatAmt, null]] : [['Asset / Expenses', T.gross, null]];
     const incV = r2(T.vatAmt - T.vdsAmt) > 0 ? ' (including VAT' + lr((F, L) => F.vatAmt > 0 && lineK(L) === 'vat', lineV) + ')' : '';
-    je.push(adv > 0 ? ['Supplier account (balance payable)' + incV, null, pay] : ['Supplier account' + incV, null, T.net]);
-    if (adv > 0) je.push(['Advance to Supplier (adjusted)', null, adv]);
-    je.push(['WHT payable' + lr(F => F.tdsAmt > 0, lineT), null, T.tdsAmt]);
     if (T.vdsAmt) je.push(['VDS payable' + lr(F => F.vdsAmt > 0, lineV), null, T.vdsAmt]);
+    je.push(['WHT payable' + lr(F => F.tdsAmt > 0, lineT), null, T.tdsAmt]);
+    if (adv > 0) je.push(['Advance to Supplier (adjusted)', null, adv]);
+    je.push(adv > 0 ? ['Supplier account (balance payable)' + incV, null, pay] : ['Supplier account' + incV, null, T.net]);
     $('je').innerHTML = je.filter(r => (r[1] ?? r[2]) !== 0)
       .map(([a,d,c]) => `<tr><td>${a}</td><td>${d === null ? '' : fmt(r2(d))}</td><td>${c === null ? '' : fmt(r2(c))}</td></tr>`).join('')
       + `<tr class="tot"><td>Total</td><td>${fmt(r2(T.gross))}</td><td>${fmt(r2(T.net + T.tdsAmt + T.vdsAmt))}</td></tr>`;
@@ -2058,10 +2058,10 @@ html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-
     const lrp = (ok, f) => { const v = [...new Set(D.lines.filter(ok).map(f))].sort((a, b) => a - b); return v.length ? ' ' + v.join('/') + '%' : ''; };
     const je = split ? [['Asset / Expenses', T.B, null], ['VAT Current Account' + lrp(l => l.vat > 0, l => l.v), T.vat, null]] : [['Asset / Expenses', T.gross, null]];
     const incV = Math.round((T.vat - T.vds) * 100) / 100 > 0 ? ' (including VAT' + lrp(l => l.vat > 0 && l.kind === 'vat', l => l.v) + ')' : '';
-    je.push(hasAdv ? ['Supplier account (balance payable)' + incV, null, T.pay] : ['Supplier account' + incV, null, T.net]);
-    if (hasAdv) je.push(['Advance to Supplier (adjusted)', null, T.adv]);
-    je.push(['WHT payable' + lrp(l => l.tds > 0, l => l.t), null, T.tds]);
     if (hasVds) je.push(['VDS payable' + lrp(l => l.vds > 0, l => l.v), null, T.vds]);
+    je.push(['WHT payable' + lrp(l => l.tds > 0, l => l.t), null, T.tds]);
+    if (hasAdv) je.push(['Advance to Supplier (adjusted)', null, T.adv]);
+    je.push(hasAdv ? ['Supplier account (balance payable)' + incV, null, T.pay] : ['Supplier account' + incV, null, T.net]);
     const showJe = $('pvJe').checked, showSign = $('pvSign').checked;
     $('sheet').className = 'sheet ' + $('pvOrient').value;
     const pf = 'font-family:Inter,Arial,sans-serif;font-size:7.5pt;color:#444';
@@ -2297,9 +2297,10 @@ html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-
     const jr = s0 + 1;
     const jrows = [['Account', 'Debit', 'Credit']].concat([
       ...((window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', {formula:`H${tr}`, result:D.T.B}, null], ['VAT Current Account' + lrx(l => l.vat > 0, l => l.v), {formula:`G${tr}`, result:D.T.vat}, null]].filter(r => !r[0].startsWith('VAT Current Account') || D.T.vat) : [['Asset / Expenses', {formula:`F${tr}`, result:D.T.gross}, null]]),
-      ...(D.T.adv > 0 ? [['Supplier account (balance payable)' + incVx, null, {formula:`D${s0 + 6}`, result:D.T.pay}], ['Advance to Supplier (adjusted)', null, {formula:`D${s0 + 5}`, result:D.T.adv}]] : [['Supplier account' + incVx, null, {formula:`J${tr}`, result:D.T.net}]]),
+      ...(D.T.vds > 0 ? [['VDS payable' + lrx(l => l.vds > 0, l => l.v), null, {formula:vdsF, result:D.T.vds}]] : []),
       ['WHT payable' + lrx(l => l.tds > 0, l => l.t), null, {formula:`I${tr}`, result:D.T.tds}],
-    ], D.T.vds > 0 ? [['VDS payable' + lrx(l => l.vds > 0, l => l.v), null, {formula:vdsF, result:D.T.vds}]] : []);
+      ...(D.T.adv > 0 ? [['Advance to Supplier (adjusted)', null, {formula:`D${s0 + 5}`, result:D.T.adv}], ['Supplier account (balance payable)' + incVx, null, {formula:`D${s0 + 6}`, result:D.T.pay}]] : [['Supplier account' + incVx, null, {formula:`J${tr}`, result:D.T.net}]]),
+    ]);
     jrows.forEach((row, i) => {
       const r = jr + i; ws.mergeCells(`G${r}:H${r}`);
       ws.getCell(`G${r}`).value = row[0]; ws.getCell(`I${r}`).value = row[1]; ws.getCell(`J${r}`).value = row[2];
