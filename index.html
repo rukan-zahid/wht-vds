@@ -890,6 +890,17 @@ html[data-mode=dark] body label.advsw input:checked{background:#22c55e!important
 html body label.advsw input:focus-visible{outline:3px solid color-mix(in srgb,var(--pr) 45%,transparent);outline-offset:2px}
 html body #multiple .settle label.advsw{margin:2px 0 8px 14px}
 html body #single .setl label.advsw{margin:2px 0 6px}
+
+html body p.advnote{margin:10px 2px 0;padding:8px 12px;border-left:3px solid #16a34a;border-radius:6px;background:color-mix(in srgb,#16a34a 8%,transparent);font:500 12.5px/1.45 Inter,sans-serif;color:var(--mute)}
+
+html body dialog.billdlg{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;padding:0;border:1px solid var(--line2);border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+html body dialog.billdlg::backdrop{background:rgba(10,15,25,.55);backdrop-filter:blur(2px)}
+html body dialog.billdlg .bd-body{padding:18px 20px 4px}
+html body dialog.billdlg .grp{margin:0;padding:0;border:0;background:none;box-shadow:none}
+html body dialog.billdlg .g-inv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px}
+html body dialog.billdlg .g-inv .f-wide,html body dialog.billdlg .g-inv>div:last-child{grid-column:1/-1}
+html body dialog.billdlg .bd-err{margin:6px 20px 0;color:#dc2626;font:600 12.5px Inter,sans-serif}
+html body dialog.billdlg .bd-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 20px 18px;margin-top:8px;border-top:1px solid var(--line)}
 </style>
 <script>try{document.documentElement.dataset.mode=localStorage.getItem('tdsvds-mode')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.mode='dark'}</script>
 </head>
@@ -1032,7 +1043,7 @@ html body #single .setl label.advsw{margin:2px 0 6px}
     <section class="card jcard s-jcard"><div class="gh"><h3>Sample journal entry</h3><div class="jopts"><label class="jtoggle"><input type="checkbox" class="jsplit" role="switch"><span>VAT Current Account</span></label><label class="jtoggle"><input type="checkbox" class="jvds" role="switch" data-for="s_kind"><span>Deduct VAT at source (VDS)</span></label></div></div><div class="jwrap"><table class="je">
         <thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead>
         <tbody id="s_je"></tbody>
-      </table></div></section>
+      </table></div><p class="advnote" id="s_advNote" hidden></p></section>
     <div class="actionbar toolbar" role="toolbar" aria-label="Reports and preferences">
       <div class="tg" data-g="Reporting"><div class="tb">
         <button class="btn sec xlbtn" type="button" data-xl="single">Export to Excel</button>
@@ -1047,7 +1058,6 @@ html body #single .setl label.advsw{margin:2px 0 6px}
     </div>
   </div>
 
-  <p class="note advnote" id="s_advNote" hidden></p>
   <p class="note">The journal is a sample; use the accounts from your own chart of accounts.</p>
 
   </section>
@@ -1189,7 +1199,7 @@ html body #single .setl label.advsw{margin:2px 0 6px}
       <thead><tr><th class="l">Account</th><th>Debit</th><th>Credit</th></tr></thead>
       <tbody id="je"></tbody>
     </table>
-  </div></section>
+  </div><p class="advnote" id="advNote" hidden></p></section>
   </div>
 
   <div class="actionbar toolbar" role="toolbar" aria-label="Reports and preferences">
@@ -1204,7 +1214,6 @@ html body #single .setl label.advsw{margin:2px 0 6px}
     </div></div>
   </div>
 
-  <p class="note advnote" id="advNote" hidden></p>
   <p class="note">The journal is a sample; use the accounts from your own chart of accounts.</p>
 
   </section>
@@ -1444,8 +1453,9 @@ html body #single .setl label.advsw{margin:2px 0 6px}
     const pc = x => ' ' + r2(x * 100) + '%';
     const je = (window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', F.B, null], ['VAT Current Account' + (F.vatAmt ? pc(F.v) : ''), F.vatAmt, null]] : [['Asset / Expenses', F.gross, null]];
     const incV = r2(F.vatAmt - F.vdsAmt) > 0 ? ' (including VAT' + pc(F.v) + ')' : '';
-    if (kind === 'vds') je.push(['VDS payable' + (F.vdsAmt ? pc(F.v) : ''), null, r2(F.vdsAmt - ap.v)]);
-    je.push(['WHT payable' + (F.tdsAmt ? pc(F.t) : ''), null, r2(F.tdsAmt - ap.t)]);
+    const bk = (tot, a) => a > 0 ? ` (${fmt(tot)} − ${fmt(a)})` : '';
+    if (kind === 'vds') je.push(['VDS payable' + (F.vdsAmt ? pc(F.v) : '') + bk(F.vdsAmt, ap.v), null, r2(F.vdsAmt - ap.v)]);
+    je.push(['WHT payable' + (F.tdsAmt ? pc(F.t) : '') + bk(F.tdsAmt, ap.t), null, r2(F.tdsAmt - ap.t)]);
     if (adv > 0) je.push(['Advance to Supplier (adjusted)', null, adv]);
     const nb = [ap.v ? 'VDS payable' + pc(F.v) + ' ' + fmt(ap.v) : '', ap.t ? 'WHT payable' + pc(F.t) + ' ' + fmt(ap.t) : '', 'Supplier account ' + fmt(ap.cash)].filter(Boolean);
     $('advNote').hidden = !(adv > 0 && ap.t + ap.v > 0);
@@ -1735,8 +1745,9 @@ html body #single .setl label.advsw{margin:2px 0 6px}
     const lr = (ok, f) => { const v = [...new Set(S.lines.filter(L => ok(calc(L), L)).map(L => r2(f(L) * 100)))].sort((a, b) => a - b); return v.length ? ' ' + v.join('/') + '%' : ''; };
     const je = (window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', T.B, null], ['VAT Current Account' + lr(F => F.vatAmt > 0, lineV), T.vatAmt, null]] : [['Asset / Expenses', T.gross, null]];
     const incV = r2(T.vatAmt - T.vdsAmt) > 0 ? ' (including VAT' + lr((F, L) => F.vatAmt > 0 && lineK(L) === 'vat', lineV) + ')' : '';
-    if (T.vdsAmt) je.push(['VDS payable' + lr(F => F.vdsAmt > 0, lineV), null, r2(T.vdsAmt - ap.v)]);
-    je.push(['WHT payable' + lr(F => F.tdsAmt > 0, lineT), null, r2(T.tdsAmt - ap.t)]);
+    const bk = (tot, a) => a > 0 ? ` (${fmt(tot)} − ${fmt(a)})` : '';
+    if (T.vdsAmt) je.push(['VDS payable' + lr(F => F.vdsAmt > 0, lineV) + bk(T.vdsAmt, ap.v), null, r2(T.vdsAmt - ap.v)]);
+    je.push(['WHT payable' + lr(F => F.tdsAmt > 0, lineT) + bk(T.tdsAmt, ap.t), null, r2(T.tdsAmt - ap.t)]);
     if (adv > 0) je.push(['Advance to Supplier (adjusted)', null, adv]);
     const nb = [ap.v ? 'VDS payable' + lr(F => F.vdsAmt > 0, lineV) + ' ' + fmt(ap.v) : '', ap.t ? 'WHT payable' + lr(F => F.tdsAmt > 0, lineT) + ' ' + fmt(ap.t) : '', 'Supplier account ' + fmt(ap.cash)].filter(Boolean);
     $('advNote').hidden = !(adv > 0 && ap.t + ap.v > 0);
@@ -2097,8 +2108,9 @@ html body #single .setl label.advsw{margin:2px 0 6px}
     const je = split ? [['Asset / Expenses', T.B, null], ['VAT Current Account' + lrp(l => l.vat > 0, l => l.v), T.vat, null]] : [['Asset / Expenses', T.gross, null]];
     const incV = Math.round((T.vat - T.vds) * 100) / 100 > 0 ? ' (including VAT' + lrp(l => l.vat > 0 && l.kind === 'vat', l => l.v) + ')' : '';
     const rd = x => Math.round(x * 100) / 100, aT = hasAdv && T.advTax ? (T.advT || 0) : 0, aV = hasAdv && T.advTax ? (T.advV || 0) : 0;
-    if (hasVds) je.push(['VDS payable' + lrp(l => l.vds > 0, l => l.v), null, rd(T.vds - aV)]);
-    je.push(['WHT payable' + lrp(l => l.tds > 0, l => l.t), null, rd(T.tds - aT)]);
+    const bk = (tot, a) => a > 0 ? ` (${fmt(tot)} − ${fmt(a)})` : '';
+    if (hasVds) je.push(['VDS payable' + lrp(l => l.vds > 0, l => l.v) + bk(T.vds, aV), null, rd(T.vds - aV)]);
+    je.push(['WHT payable' + lrp(l => l.tds > 0, l => l.t) + bk(T.tds, aT), null, rd(T.tds - aT)]);
     if (hasAdv) je.push(['Advance to Supplier (adjusted)', null, T.adv]);
     const advNote = hasAdv && aT + aV > 0 ? 'Advance ' + fmt(T.adv) + ' = ' + [aV ? 'VDS payable' + lrp(l => l.vds > 0, l => l.v) + ' ' + fmt(aV) : '', aT ? 'WHT payable' + lrp(l => l.tds > 0, l => l.t) + ' ' + fmt(aT) : '', 'Supplier account ' + fmt(rd(T.adv - aT - aV))].filter(Boolean).join(' + ') + '.' : '';
     je.push(hasAdv ? ['Supplier account (balance payable)' + incV, null, T.pay] : ['Supplier account' + incV, null, T.net]);
@@ -2301,6 +2313,8 @@ html body #single .setl label.advsw{margin:2px 0 6px}
     const vdsF = `SUMIF(E${first}:E${last},"VDS",G${first}:G${last})`;
     const advT = D.T.advTax ? (D.T.advT || 0) : 0, advV = D.T.advTax ? (D.T.advV || 0) : 0, advX = r2x(advT + advV), hasX = D.T.adv > 0 && advX > 0;
     const bal = hasX ? s0 + 7 : s0 + 6, balIdx = bal - s0 - 1;
+    const f2x = x => r2x(x).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const bkx = (tot, a) => D.T.adv > 0 && a > 0 ? ` (${f2x(tot)} − ${f2x(a)})` : '';
     const sum = [
       ['Invoice total', `F${tr}`, D.T.gross],
       ['Less: WHT (deposit to Income Tax)', `I${tr}`, D.T.tds],
@@ -2341,8 +2355,8 @@ html body #single .setl label.advsw{margin:2px 0 6px}
     const jr = s0 + 1;
     const jrows = [['Account', 'Debit', 'Credit']].concat([
       ...((window.__tvJSplit && window.__tvJSplit()) ? [['Asset / Expenses', {formula:`H${tr}`, result:D.T.B}, null], ['VAT Current Account' + lrx(l => l.vat > 0, l => l.v), {formula:`G${tr}`, result:D.T.vat}, null]].filter(r => !r[0].startsWith('VAT Current Account') || D.T.vat) : [['Asset / Expenses', {formula:`F${tr}`, result:D.T.gross}, null]]),
-      ...(D.T.vds > 0 ? [['VDS payable' + lrx(l => l.vds > 0, l => l.v), null, {formula: advV ? `${vdsF}-${advV}` : vdsF, result:r2x(D.T.vds - advV)}]] : []),
-      ['WHT payable' + lrx(l => l.tds > 0, l => l.t), null, {formula: advT ? `I${tr}-${advT}` : `I${tr}`, result:r2x(D.T.tds - advT)}],
+      ...(D.T.vds > 0 ? [['VDS payable' + lrx(l => l.vds > 0, l => l.v) + bkx(D.T.vds, advV), null, {formula: advV ? `${vdsF}-${advV}` : vdsF, result:r2x(D.T.vds - advV)}]] : []),
+      ['WHT payable' + lrx(l => l.tds > 0, l => l.t) + bkx(D.T.tds, advT), null, {formula: advT ? `I${tr}-${advT}` : `I${tr}`, result:r2x(D.T.tds - advT)}],
       ...(D.T.adv > 0 ? [['Advance to Supplier (adjusted)', null, {formula:`D${s0 + 5}`, result:D.T.adv}], ['Supplier account (balance payable)' + incVx, null, {formula:`D${bal}`, result:D.T.pay}]] : [['Supplier account' + incVx, null, {formula:`J${tr}`, result:D.T.net}]]),
     ]);
     jrows.forEach((row, i) => {
@@ -2480,6 +2494,39 @@ html body #single .setl label.advsw{margin:2px 0 6px}
     o.billDate = window.__parseDmy(o.billDate); o.billDateText = fmtD(o.billDate); return o;
   };
 
+  // supplier & invoice block lives in a pop-up that opens on Print preview / Export to Excel
+  const dlgs = {};
+  for (const mode of ['single', 'multiple']) {
+    const sec = document.getElementById(mode), grp = document.getElementById(billIds[mode].supplier).closest('.grp');
+    const dl = document.createElement('dialog'); dl.className = 'billdlg'; dl.setAttribute('aria-label', 'Supplier and invoice information');
+    dl.innerHTML = '<div class="bd-body"></div><p class="bd-err" hidden></p><div class="bd-foot"><button type="button" class="btn ter bd-cancel">Cancel</button><button type="button" class="btn pri bd-go">Continue</button></div>';
+    dl.querySelector('.bd-body').appendChild(grp); sec.appendChild(dl);
+    dl.querySelector('.bd-cancel').addEventListener('click', () => dl.close());
+    dl.addEventListener('click', e => { if (e.target === dl) dl.close(); });
+    dl.querySelector('.bd-go').addEventListener('click', () => {
+      const miss = [];
+      for (const f in billIds[mode]) {
+        const el = document.getElementById(billIds[mode][f]);
+        const bad = f === 'billDate' ? !window.__parseDmy(el.value) : !el.value.trim();
+        el.classList.toggle('miss', bad); if (bad) miss.push(f === 'billDate' && el.value.trim() ? 'Bill date as dd/mm/yyyy' : labels[f]);
+      }
+      const er = dl.querySelector('.bd-err');
+      if (miss.length) { er.hidden = false; er.textContent = 'Please fill in: ' + miss.join(', ') + '.'; document.getElementById(billIds[mode][Object.keys(billIds[mode]).find(f => document.getElementById(billIds[mode][f]).classList.contains('miss'))]).focus(); return; }
+      er.hidden = true; dl.close();
+      const b = dl._btn; if (b) { b.dataset.billok = '1'; b.click(); delete b.dataset.billok; }
+    });
+    dl.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); dl.querySelector('.bd-go').click(); } });
+    dlgs[mode] = dl;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.pvbtn, .xlbtn, .pdfbtn'); if (!b || b.dataset.billok) return;
+    const mode = b.dataset.pv || b.dataset.xl || b.dataset.pdf, dl = dlgs[mode]; if (!dl) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    dl._btn = b; dl.querySelector('.bd-go').textContent = b.classList.contains('xlbtn') ? 'Continue to Excel' : 'Continue to print preview';
+    dl.querySelector('.bd-err').hidden = true; dl.showModal();
+    const first = Object.values(billIds[mode]).map(id => document.getElementById(id)).find(el => !el.value.trim()) || document.getElementById(billIds[mode].supplier);
+    first.focus();
+  }, true);
   // name, supplier, bill no. and bill date are required before Print preview and Export to Excel
   document.addEventListener('click', e => {
     const b = e.target.closest('.pvbtn, .xlbtn, .pdfbtn'); if (!b) return;
