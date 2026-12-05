@@ -836,6 +836,44 @@ html body :is(#single,#multiple) .actionbar.topbar .btn{height:32px!important;mi
 html body :is(#single,#multiple) .actionbar .needname{color:#c62828;font:600 12px Inter,sans-serif;margin-left:12px;align-self:center}
 html body :is(#single,#multiple) .actionbar .btn:disabled{opacity:.45;cursor:not-allowed}
 .sheet .sign,.sheet.land .sign{margin-top:54px!important;break-inside:avoid!important;page-break-inside:avoid!important}.sheet .sign div{border-top:0!important;padding-top:0!important}.sheet .sign .nm{position:static!important;display:block;min-height:15px;border-bottom:1px solid #12395f;margin:0 0 4px!important;padding-bottom:3px}
+
+/* ---- later additions (moved out of the print-page style block) ---- */
+html body #multiple #grid thead th{text-align:center!important}
+html body #multiple #grid thead th .hint{display:block;text-align:center}
+html body #multiple #grid thead th .cc{display:block;margin:4px auto 0!important}
+
+/* dark mode: brighter blue so typed text and links stay readable */
+html:root[data-mode=dark]{--pr:#9bd0ff;--prd:#c4e3ff}
+html:root[data-mode=dark] body :is(#single,#multiple) :is(input[type=text],input[type=number],input[type=date],select):not([readonly]):not([disabled]),html:root[data-mode=dark] body .appbar #uname{color:#e3f2ff!important}
+html:root[data-mode=dark] body #multiple #grid td .amt:not([readonly]){color:#e3f2ff!important}
+html:root[data-mode=dark] body :is(#single,#multiple) :is(input,select)::placeholder,html:root[data-mode=dark] body .appbar #uname::placeholder{color:#8fa6c2!important}
+html:root[data-mode=dark] body #multiple #grid :is(th .hint,.cc){color:#c4e3ff}
+html:root[data-mode=dark] body :is(#multiple .tile.main .v,#single #s_net,#multiple .settle .srow.key input,#multiple td.pay input,#multiple #grid td.pay .amt){color:#e3f2ff!important}
+/* compact help button and card */
+html .helpc .htxt{display:none}
+html body .helpc summary{padding:0!important;gap:0!important;width:34px;height:34px;min-height:34px!important;justify-content:center;border-radius:50%}
+html body .helpc .hico{width:34px;height:34px}
+html body .helpc .hico svg{width:20px;height:20px}
+html body .helpc .helpbox{width:240px;max-width:calc(100vw - 24px)}
+html body .helpc .hcard{padding:12px 12px 10px;gap:10px}
+html body .helpc .hav{width:38px;height:38px;font-size:14px}
+html body .helpc .hid b{font-size:14px}
+html body .helpc .hid span{font-size:11.5px}
+html body .helpc .wabtn{margin:10px 12px 0;padding:7px 10px}
+html body .helpc .qrwrap{margin:10px 12px 12px;padding-top:10px}
+html body .helpc .qr{width:150px;height:150px;padding:4px}
+html body .helpc .qrcap{margin-top:6px;font-size:10.5px}
+html body .helpc .qrcap b{font-size:11.5px}
+/* journal switches: clear ON (green) / OFF (grey) */
+html body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):checked{background:#16a34a!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)!important}
+html body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):not(:checked){background:#6b7684!important}
+html body .jcard .gh .jopts label.jtoggle:has(input:checked){background:color-mix(in srgb,#16a34a 16%,var(--panel));border-color:#16a34a;color:var(--ink)}
+html body .jcard .gh .jopts label.jtoggle:has(input:not(:checked)){border-color:var(--line2)}
+html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):checked{background:#22c55e!important}
+/* tax configuration: one line, no % quick buttons on this tab */
+html body #multiple .g-tax .chips{display:none!important}
+@media(min-width:1000px){html body #multiple .g-tax{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:12px}
+html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-overflow:ellipsis}}
 </style>
 <script>try{document.documentElement.dataset.mode=localStorage.getItem('tdsvds-mode')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.mode='dark'}</script>
 </head>
@@ -1167,43 +1205,7 @@ html body :is(#single,#multiple) .actionbar .btn:disabled{opacity:.45;cursor:not
   </div>
   <div class="pvscroll"><div class="sheet land" id="sheet"></div></div>
 </div>
-<style id="pvPage">@page{size:A4 landscape;margin:12mm}html body #multiple #grid thead th{text-align:center!important}
-html body #multiple #grid thead th .hint{display:block;text-align:center}
-html body #multiple #grid thead th .cc{display:block;margin:4px auto 0!important}
-
-/* dark mode: brighter blue so typed text and links stay readable */
-html:root[data-mode=dark]{--pr:#9bd0ff;--prd:#c4e3ff}
-html:root[data-mode=dark] body :is(#single,#multiple) :is(input[type=text],input[type=number],input[type=date],select):not([readonly]):not([disabled]),html:root[data-mode=dark] body .appbar #uname{color:#e3f2ff!important}
-html:root[data-mode=dark] body #multiple #grid td .amt:not([readonly]){color:#e3f2ff!important}
-html:root[data-mode=dark] body :is(#single,#multiple) :is(input,select)::placeholder,html:root[data-mode=dark] body .appbar #uname::placeholder{color:#8fa6c2!important}
-html:root[data-mode=dark] body #multiple #grid :is(th .hint,.cc){color:#c4e3ff}
-html:root[data-mode=dark] body :is(#multiple .tile.main .v,#single #s_net,#multiple .settle .srow.key input,#multiple td.pay input,#multiple #grid td.pay .amt){color:#e3f2ff!important}
-/* compact help button and card */
-html .helpc .htxt{display:none}
-html body .helpc summary{padding:0!important;gap:0!important;width:34px;height:34px;min-height:34px!important;justify-content:center;border-radius:50%}
-html body .helpc .hico{width:34px;height:34px}
-html body .helpc .hico svg{width:20px;height:20px}
-html body .helpc .helpbox{width:240px;max-width:calc(100vw - 24px)}
-html body .helpc .hcard{padding:12px 12px 10px;gap:10px}
-html body .helpc .hav{width:38px;height:38px;font-size:14px}
-html body .helpc .hid b{font-size:14px}
-html body .helpc .hid span{font-size:11.5px}
-html body .helpc .wabtn{margin:10px 12px 0;padding:7px 10px}
-html body .helpc .qrwrap{margin:10px 12px 12px;padding-top:10px}
-html body .helpc .qr{width:150px;height:150px;padding:4px}
-html body .helpc .qrcap{margin-top:6px;font-size:10.5px}
-html body .helpc .qrcap b{font-size:11.5px}
-/* journal switches: clear ON (green) / OFF (grey) */
-html body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):checked{background:#16a34a!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)!important}
-html body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):not(:checked){background:#6b7684!important}
-html body .jcard .gh .jopts label.jtoggle:has(input:checked){background:color-mix(in srgb,#16a34a 16%,var(--panel));border-color:#16a34a;color:var(--ink)}
-html body .jcard .gh .jopts label.jtoggle:has(input:not(:checked)){border-color:var(--line2)}
-html[data-mode=dark] body .jcard .gh label.jtoggle input:is(.jsplit,.jvds):checked{background:#22c55e!important}
-/* tax configuration: one line, no % quick buttons on this tab */
-html body #multiple .g-tax .chips{display:none!important}
-@media(min-width:1000px){html body #multiple .g-tax{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:12px}
-html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-overflow:ellipsis}}
-</style>
+<style id="pvPage">@page{size:A4 landscape;margin:12mm}</style>
 
 <script>
 {
@@ -2147,6 +2149,7 @@ html body #multiple .g-tax :is(select){padding-left:8px;padding-right:22px;text-
   ['pvOrient','pvJe','pvSign'].forEach(id => $(id).addEventListener('change', draw));
   $('pvClose').addEventListener('click', close);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('pv').hidden) close(); });
+
   $('pvPrint').addEventListener('click', () => {
     let framed = false; try { framed = window.top !== window; } catch(e) { framed = true; }
     const old = document.title;
