@@ -960,6 +960,55 @@ html body #single .s-jcard table.je td:nth-child(n+2),html body #single .s-jcard
 }
 </style>
 <script>try{document.documentElement.dataset.mode=localStorage.getItem('tdsvds-mode')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.mode='dark'}</script>
+<style>
+/* ===== Scan bill (camera / photo) ===== */
+.scanbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 14px;padding:10px 14px;border:1px dashed var(--line2);border-radius:12px;background:var(--panel)}
+.scanbar .sbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--pr);background:var(--pr);color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+html:root[data-mode=dark] .scanbar .sbtn:not(.sec){color:#04203b}
+.scanbar .sbtn.sec{background:var(--field);border-color:var(--line2);color:var(--ink)}
+.scanbar .sbtn:disabled{opacity:.6;cursor:progress}
+.scanbar .shint{flex:1 1 260px;font-size:12.5px;line-height:1.45;color:var(--mute)}
+html body dialog.scandlg{width:min(760px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;padding:0;border:1px solid var(--line2);border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35);font:14px/1.5 Inter,system-ui,sans-serif}
+html body dialog.scandlg::backdrop{background:rgba(10,15,25,.6);backdrop-filter:blur(2px)}
+.scandlg .sc-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px 10px}
+.scandlg .sc-h h2{margin:0;font:700 17px/1.3 Inter,sans-serif}
+.scandlg .sc-x{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;cursor:pointer;padding:2px 8px}
+.scandlg .sc-body{padding:0 20px 8px}
+.scandlg .sc-read{display:flex;gap:14px;align-items:center;padding:10px 0 14px}
+.scandlg .sc-read img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line2);background:var(--field)}
+.scandlg .sc-spin{width:26px;height:26px;border:3px solid var(--line2);border-top-color:var(--pr);border-radius:50%;animation:scspin .8s linear infinite;flex:none}
+@keyframes scspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.scandlg .sc-spin{animation:none}}
+.scandlg .sc-status{color:var(--mute);font-size:13px}
+.scandlg .sc-status.bad{color:var(--cr)}
+.scandlg .sc-form[hidden]{display:none}
+.scandlg .sc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.scandlg .sc-wide{grid-column:1/-1}
+.scandlg label{display:block;font:600 12px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 5px}
+.scandlg input[type=text]{width:100%;height:38px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--field);color:var(--ink);font:400 14px Inter,sans-serif}
+.scandlg input[type=text]:focus-visible{outline:none;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 24%,transparent)}
+.scandlg input.sc-bad{border-color:var(--cr)}
+.scandlg .sc-sec{margin:16px 0 8px;font:700 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.scandlg .sc-alt{margin-top:5px;border:0;background:none;color:var(--pr);font:600 12px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+.scandlg .sc-radio{display:flex;flex-wrap:wrap;gap:8px 18px}
+.scandlg .sc-radio label{display:inline-flex;align-items:center;gap:6px;margin:0;font:600 13px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.scandlg .sc-items{display:grid;gap:8px}
+.scandlg .sc-item{display:grid;grid-template-columns:minmax(0,1fr) 140px 36px;gap:8px;align-items:center}
+.scandlg .sc-item button{height:38px;border:1px solid var(--line2);border-radius:8px;background:var(--field);color:var(--mute);cursor:pointer;font-size:16px}
+.scandlg .sc-add{margin-top:8px;border:1px dashed var(--line2);border-radius:8px;background:none;color:var(--pr);font:600 13px Inter,sans-serif;min-height:34px;padding:0 12px;cursor:pointer}
+.scandlg .sc-check{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:13px;border:1px solid var(--line2);background:var(--field)}
+.scandlg .sc-check.ok{border-color:color-mix(in srgb,#16a34a 55%,transparent);background:color-mix(in srgb,#16a34a 12%,transparent)}
+.scandlg .sc-check.warn{border-color:color-mix(in srgb,#f59e0b 60%,transparent);background:color-mix(in srgb,#f59e0b 14%,transparent)}
+.scandlg .sc-note{margin:10px 0 0;font-size:12.5px;color:var(--mute)}
+.scandlg .sc-priv{margin:12px 0 0;font-size:11.5px;color:var(--mute)}
+.scandlg .sc-foot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:12px 20px 18px;position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line)}
+.scandlg .sc-btn{min-height:40px;padding:0 18px;border-radius:8px;border:1px solid var(--pr);background:var(--pr);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
+.scandlg .sc-btn.sec{background:var(--field);border-color:var(--line2);color:var(--ink)}
+.scandlg .sc-btn:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:560px){.scandlg .sc-grid{grid-template-columns:minmax(0,1fr)}.scandlg .sc-item{grid-template-columns:minmax(0,1fr) 108px 36px}.scanbar .sbtn{flex:1 1 150px}}
+@media print{.scanbar,.scandlg{display:none!important}}
+</style>
 </head>
 <body>
 <main class="band">
@@ -992,6 +1041,54 @@ html body #single .s-jcard table.je td:nth-child(n+2),html body #single .s-jcard
       </details>
     </div>
   </header>
+
+  <div class="scanbar" id="scanbar">
+    <button type="button" class="sbtn" id="scanCamBtn">&#128247; Take photo of bill</button>
+    <button type="button" class="sbtn sec" id="scanFileBtn">&#128444; Choose from gallery</button>
+    <span class="shint">Photograph the bill (Bangla or English, printed or handwritten). Supplier, bill no., date and amounts are read for you. You check everything before it goes into the calculator.</span>
+    <input type="file" id="scanCamIn" accept="image/*" capture="environment" hidden>
+    <input type="file" id="scanFileIn" accept="image/*" hidden>
+  </div>
+  <dialog class="scandlg" id="scanDlg" aria-label="Bill read from photo">
+    <div class="sc-h"><h2>Bill read from photo</h2><button type="button" class="sc-x" id="scX" aria-label="Close">&times;</button></div>
+    <div class="sc-body">
+      <div class="sc-read" id="scRead"><img id="scImg" alt="Bill photo"><div class="sc-spin" id="scSpin" aria-hidden="true"></div><div class="sc-status" id="scStatus" role="status" aria-live="polite">Reading the bill…</div></div>
+      <div class="sc-form" id="scForm" hidden>
+        <div class="sc-sec">Supplier and bill</div>
+        <div class="sc-grid">
+          <div class="sc-wide"><label for="scSup">Supplier Code-Name</label><input id="scSup" type="text" maxlength="120"><button type="button" class="sc-alt" id="scSupAlt" hidden></button></div>
+          <div><label for="scNo">Bill no.</label><input id="scNo" type="text" maxlength="40"></div>
+          <div><label for="scDate">Bill date (dd/mm/yyyy)</label><input id="scDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></div>
+        </div>
+        <div class="sc-sec">Amounts</div>
+        <div class="sc-grid">
+          <div><label for="scRate">VAT/VDS rate %</label><input id="scRate" type="text" inputmode="decimal"></div>
+          <div><label for="scWht">WHT rate %</label><input id="scWht" type="text" inputmode="decimal"></div>
+          <div><label for="scTotal">Invoice total (including VAT)</label><input id="scTotal" type="text" inputmode="decimal"></div>
+          <div><label for="scSub">Total excluding VAT</label><input id="scSub" type="text" inputmode="decimal"></div>
+          <div><label for="scVat">VAT amount</label><input id="scVat" type="text" inputmode="decimal"></div>
+        </div>
+        <div class="sc-sec">Items</div>
+        <div class="sc-radio" style="margin-bottom:10px">
+          <label><input type="radio" name="scAmt" id="scIncNo" value="no"> Item amounts are before VAT</label>
+          <label><input type="radio" name="scAmt" id="scIncYes" value="yes"> Item amounts include VAT</label>
+          <label><input type="radio" name="scAmt" id="scIncNet" value="net"> Amount is what we pay the supplier (after WHT and VDS)</label>
+        </div>
+        <div class="sc-items" id="scItems"></div>
+        <button type="button" class="sc-add" id="scAddItem">+ Add item</button>
+        <div class="sc-check" id="scCheck" role="status" aria-live="polite"></div>
+        <div class="sc-sec">Put into</div>
+        <div class="sc-radio">
+          <label><input type="radio" name="scMode" id="scModeS" value="single"> Single Line (one total)</label>
+          <label><input type="radio" name="scMode" id="scModeM" value="multiple"> Multiple Line (each item on its own line)</label>
+        </div>
+        <p class="sc-note" id="scNote" hidden></p>
+        <p class="sc-note" id="scReplace" hidden></p>
+      </div>
+      <p class="sc-priv">The photo is sent to Google&rsquo;s Gemini service only to read the bill. This site does not keep the photo. Always check the figures against the bill.</p>
+    </div>
+    <div class="sc-foot"><button type="button" class="sc-btn sec" id="scCancel">Cancel</button><button type="button" class="sc-btn sec" id="scRetry" hidden>Try again</button><button type="button" class="sc-btn" id="scApply" disabled>Fill the calculator</button></div>
+  </dialog>
 
   <section id="single" role="tabpanel" aria-labelledby="tab-single">
 
@@ -2677,6 +2774,297 @@ html body #single .s-jcard table.je td:nth-child(n+2),html body #single .s-jcard
     const wrap = grid.closest('.scroll') || grid; wrap.parentNode.insertBefore(lg, wrap);
   }
 }
+</script>
+<script>
+// Scan bill: take or choose a photo, read it with Gemini (Firebase AI Logic), let the user check it, then fill the calculator.
+(() => {
+  const $ = id => document.getElementById(id);
+  const FB_CONFIG = {
+    apiKey: "AIzaSyAGnsV8hm2k4h5qFZacrRWG1GCLUp1lnug",
+    authDomain: "rukan-tax-portal.firebaseapp.com",
+    projectId: "rukan-tax-portal",
+    storageBucket: "rukan-tax-portal.firebasestorage.app",
+    messagingSenderId: "536665814923",
+    appId: "1:536665814923:web:a1497f0d802d54cb01a18e"
+  };
+  const SDK = 'https://www.gstatic.com/firebasejs/12.5.0';
+  const MODELS = [['gemini-3.5-flash-lite', 30000], ['gemini-4-hydrogen', 75000]];   // [name, timeout ms], tried in order (fast one first); change here if Google retires a name
+  const APPCHECK_SITE_KEY = '6LfX10AuAAAAAMhLvKCbSPUoqL5gV-HgdGOFD7EG';   // reCAPTCHA Enterprise site key registered in Firebase App Check
+
+  const BN = '০১২৩৪৫৬৭৮৯';
+  const toEn = s => String(s == null ? '' : s).replace(/[০-৯]/g, d => BN.indexOf(d));
+  const num = s => { const v = parseFloat(toEn(s).replace(/[^\d.\-]/g, '')); return isFinite(v) ? v : NaN; };
+  const r2 = x => Math.round(x * 100) / 100;
+  const fin = isFinite;
+  const approx = (a, b) => fin(a) && fin(b) && Math.abs(a - b) <= Math.max(1, Math.abs(b) * 0.002);
+  const fmtN = x => fin(x) ? String(r2(x)) : '';
+
+  const PROMPT = [
+    'You read photographed or scanned bills, invoices, challans and money receipts from Bangladesh. They may be printed or handwritten, in Bangla, English or both.',
+    'Return only the JSON that matches the schema.',
+    'Rules:',
+    '- Never guess. If a value is not visible or not clearly legible, leave that field out and say so in "notes".',
+    '- Write every number with Western digits 0-9 (convert Bangla digits). Amounts are plain numbers without commas or currency signs.',
+    '- bill_date: the date of the bill as YYYY-MM-DD. Bills here normally use day/month/year. If only a Bangla-calendar date is shown, leave it out.',
+    '- supplier_name: the seller or issuing company or shop exactly as written on the bill (Bangla stays Bangla). supplier_name_english: the same name in English letters (transliterate if needed).',
+    '- bill_number: the invoice, bill, challan or memo number as written.',
+    '- items: one entry per line item, with a short description in the bill\'s language and the line amount exactly as printed in the amount column. Do not list totals, VAT or discount lines as items.',
+    '- amounts_include_vat: true only if the item amounts already include VAT.',
+    '- subtotal_excl_vat, vat_rate_percent, vat_amount, grand_total: copy them from the bill if shown. Do not calculate them yourself.',
+    '- handwritten: true if the main content is handwritten.',
+    '- notes: one or two short sentences about anything unclear, cut off or doubtful.'
+  ].join('\n');
+
+  const models = {};
+  let aiCtx = null;
+  async function getModel(name) {
+    if (models[name]) return models[name];
+    if (!aiCtx) aiCtx = await initAI();
+    const {getAI, getGenerativeModel, GoogleAIBackend, schema, app} = aiCtx;
+    models[name] = getGenerativeModel(getAI(app, {backend: new GoogleAIBackend()}), {
+      model: name,
+      generationConfig: {responseMimeType: 'application/json', responseSchema: schema, temperature: 0}
+    });
+    return models[name];
+  }
+  async function initAI() {
+    const [appMod, aiMod] = await Promise.all([import(SDK + '/firebase-app.js'), import(SDK + '/firebase-ai.js')]);
+    const app = appMod.initializeApp(FB_CONFIG, 'billscan');
+    if (APPCHECK_SITE_KEY) {
+      const ac = await import(SDK + '/firebase-app-check.js');
+      ac.initializeAppCheck(app, {provider: new ac.ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true});
+    }
+    const {getAI, getGenerativeModel, GoogleAIBackend, Schema} = aiMod;
+    const str = Schema.string, numb = Schema.number, bool = Schema.boolean;
+    const schema = Schema.object({
+      properties: {
+        supplier_name: str(), supplier_name_english: str(), bill_number: str(), bill_date: str(),
+        items: Schema.array({items: Schema.object({properties: {description: str(), amount: numb()}, optionalProperties: ['amount']})}),
+        amounts_include_vat: bool(), subtotal_excl_vat: numb(), vat_rate_percent: numb(), vat_amount: numb(), grand_total: numb(),
+        handwritten: bool(), notes: str()
+      },
+      optionalProperties: ['supplier_name', 'supplier_name_english', 'bill_number', 'bill_date', 'amounts_include_vat', 'subtotal_excl_vat', 'vat_rate_percent', 'vat_amount', 'grand_total', 'handwritten', 'notes']
+    });
+    return {getAI, getGenerativeModel, GoogleAIBackend, schema, app};
+  }
+  const toB64 = blob => new Promise((res, rej) => { const f = new FileReader(); f.onloadend = () => res(String(f.result).split(',')[1]); f.onerror = () => rej(f.error); f.readAsDataURL(blob); });
+  async function readBill(blob) {
+    const data = await toB64(blob);
+    let last;
+    let weak = null;
+    for (const [name, ms] of MODELS) {
+      try {
+        setStatus(weak ? 'Checking the bill more carefully… this can take up to a minute.' : 'Reading the bill… this takes a few seconds.', false, true);
+        const model = await getModel(name);
+        const out = await Promise.race([
+          model.generateContent([PROMPT, {inlineData: {data, mimeType: 'image/jpeg'}}]),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout: ' + name + ' did not answer')), ms))
+        ]);
+        const j = JSON.parse(out.response.text());
+        const hasAmt = fin(num(j.grand_total)) || (Array.isArray(j.items) && j.items.some(x => x && fin(num(x.amount))));
+        if (hasAmt) return j;
+        weak = weak || j;                       // nothing usable: try the stronger model
+      } catch (e) { last = e; try { console.warn('Bill reader model failed:', name, e); } catch (x) {} }
+    }
+    if (weak) return weak;
+    throw last;
+  }
+
+  // shrink the photo: long side 2000 px, JPEG, so it uploads fast on mobile data
+  async function prepImage(file) {
+    let src, w, h;
+    try { src = await createImageBitmap(file, {imageOrientation: 'from-image'}); w = src.width; h = src.height; }
+    catch (e) {
+      src = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('image')); i.src = URL.createObjectURL(file); });
+      w = src.naturalWidth; h = src.naturalHeight;
+    }
+    const k = Math.min(1, 2000 / Math.max(w, h)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(src, 0, 0, cw, ch);
+    if (src.close) src.close();
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+    if (!blob) throw new Error('image');
+    return {blob, url: URL.createObjectURL(blob)};
+  }
+
+  function normalize(d) {
+    d = d || {};
+    const items = (Array.isArray(d.items) ? d.items : []).map(x => ({d: String((x && x.description) || '').trim(), a: num(x && x.amount)})).filter(x => x.d || fin(x.a));
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(toEn(d.bill_date || '').trim());
+    return {
+      sup: String(d.supplier_name || '').trim(), supEn: String(d.supplier_name_english || '').trim(),
+      no: toEn(d.bill_number || '').trim(), date: m ? m[3] + '/' + m[2] + '/' + m[1] : '',
+      rate: num(d.vat_rate_percent), total: num(d.grand_total), sub: num(d.subtotal_excl_vat), vat: num(d.vat_amount),
+      inc: !!d.amounts_include_vat, items, notes: String(d.notes || '').trim(), hw: !!d.handwritten
+    };
+  }
+  // fill what the bill implies and decide whether the item amounts include VAT
+  function reconcile(R) {
+    const sum = r2(R.items.reduce((s, x) => s + (fin(x.a) ? x.a : 0), 0));
+    if (R.items.length && sum > 0) { if (approx(sum, R.total)) R.inc = true; else if (approx(sum, R.sub)) R.inc = false; }
+    if (!fin(R.total) && fin(R.sub) && fin(R.vat)) R.total = r2(R.sub + R.vat);
+    if (!fin(R.sub) && fin(R.total) && fin(R.vat)) R.sub = r2(R.total - R.vat);
+    if (!fin(R.vat) && fin(R.total) && fin(R.sub)) R.vat = r2(R.total - R.sub);
+    if (!fin(R.rate) && R.sub > 0 && fin(R.vat)) {
+      const x = R.vat / R.sub * 100, p = [0, 2, 3, 5, 7.5, 10, 15].find(v => Math.abs(v - x) <= 0.3);
+      R.rate = p !== undefined ? p : r2(x);
+    }
+    return R;
+  }
+
+  // ----- dialog -----
+  const dlg = $('scanDlg');
+  const DAILY_LIMIT = 30;   // soft per-browser limit: this site has no login and shares a free Gemini quota
+  function allowScan() { try { const k = 'tvScan' + new Date().toISOString().slice(0, 10), n = parseInt(localStorage.getItem(k) || '0', 10) || 0; if (n >= DAILY_LIMIT) return false; localStorage.setItem(k, String(n + 1)); } catch (e) {} return true; }
+  let busy = false, lastBlob = null;
+  const setStatus = (t, bad, spin) => { $('scStatus').textContent = t; $('scStatus').classList.toggle('bad', !!bad); $('scSpin').hidden = !spin; };
+  function itemRow(d, a) {
+    const row = document.createElement('div'); row.className = 'sc-item';
+    row.innerHTML = '<input type="text" class="sc-d" aria-label="Item description" maxlength="160"><input type="text" class="sc-a" inputmode="decimal" aria-label="Item amount"><button type="button" aria-label="Remove item">&times;</button>';
+    row.querySelector('.sc-d').value = d || ''; row.querySelector('.sc-a').value = fmtN(a);
+    row.querySelector('button').addEventListener('click', () => { row.remove(); recheck(); });
+    return row;
+  }
+  const readItems = () => [...$('scItems').children].map(r => ({d: r.querySelector('.sc-d').value.trim(), a: num(r.querySelector('.sc-a').value)})).filter(x => x.d || fin(x.a));
+  const itemSum = items => r2(items.reduce((s, x) => s + (fin(x.a) ? x.a : 0), 0));
+
+  function figures() {
+    const items = readItems(), inc = $('scIncYes').checked, isNet = $('scIncNet').checked, rate = num($('scRate').value), total = num($('scTotal').value), sub = num($('scSub').value), vat = num($('scVat').value);
+    const sum = itemSum(items), itemsGross = isNet ? NaN : items.length ? (inc ? sum : (fin(rate) ? r2(sum * (1 + rate / 100)) : NaN)) : NaN;
+    return {items, inc, isNet, rate, total, sub, vat, sum, itemsGross};
+  }
+  function recheck() {
+    const F = figures(), el = $('scCheck'), n = x => x.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    let cls = 'warn', msg;
+    if (F.isNet) { el.className = 'sc-check ok'; el.textContent = 'These amounts are what you pay the supplier. The calculator works backwards to the invoice total using the VAT/VDS and WHT rates above, so please check both rates.'; return; }
+    if (!fin(F.total) && !fin(F.itemsGross)) msg = 'No amounts were found on the bill. Please type them in.';
+    else if (fin(F.total) && fin(F.itemsGross)) {
+      if (approx(F.itemsGross, F.total)) { cls = 'ok'; msg = 'The items add up to the invoice total (' + n(F.total) + ').'; }
+      else msg = 'The items add up to ' + n(F.itemsGross) + (F.inc ? '' : ' with VAT') + ', but the invoice total is ' + n(F.total) + '. Please check the figures against the bill.';
+    } else if (fin(F.total)) { cls = 'ok'; msg = 'Invoice total: ' + n(F.total) + '.'; }
+    else msg = 'No invoice total on the bill. The total will be worked out from the items (' + n(F.itemsGross) + ').';
+    if (fin(F.sub) && fin(F.vat) && fin(F.total) && !approx(r2(F.sub + F.vat), F.total)) { cls = 'warn'; msg += ' Total excluding VAT plus VAT amount is ' + n(r2(F.sub + F.vat)) + ', which is not the invoice total.'; }
+    el.className = 'sc-check ' + cls; el.textContent = msg;
+  }
+  let whtDirty = false;
+  function prefillWht() {
+    if (whtDirty) return;
+    const el = $($('scModeM').checked ? 'tds' : 's_tds');
+    $('scWht').value = el ? String(el.value).trim() : '';
+  }
+  function replaceNote() {
+    const el = $('scReplace');
+    if ($('scModeM').checked) {
+      const used = [...document.querySelectorAll('#rows > tr')].some(tr => { const d = tr.querySelector('[data-k=desc]'), b = tr.querySelector('[data-k=base]'); return (d && d.value.trim()) || (b && parseFloat(String(b.value).replace(/,/g, '')) > 0); });
+      el.hidden = !used; el.textContent = used ? 'The lines now in Multiple Line will be replaced by these items.' : '';
+    } else { el.hidden = false; el.textContent = 'The invoice amount now in Single Line will be replaced.'; }
+  }
+  function fillForm(R) {
+    $('scSup').value = R.sup || R.supEn || '';
+    const alt = $('scSupAlt'), other = R.sup && R.supEn && R.supEn.toLowerCase() !== R.sup.toLowerCase() ? R.supEn : '';
+    alt.hidden = !other; alt.textContent = other ? 'Use the English name: ' + other : ''; alt.onclick = () => { $('scSup').value = other; alt.hidden = true; };
+    $('scNo').value = R.no; $('scDate').value = R.date;
+    whtDirty = false; prefillWht();
+    $('scRate').value = fmtN(R.rate); $('scTotal').value = fmtN(R.total); $('scSub').value = fmtN(R.sub); $('scVat').value = fmtN(R.vat);
+    $('scIncYes').checked = R.inc; $('scIncNo').checked = !R.inc; $('scIncNet').checked = false;
+    const box = $('scItems'); box.textContent = ''; R.items.forEach(x => box.appendChild(itemRow(x.d, x.a)));
+    if (!R.items.length) box.appendChild(itemRow('', NaN));
+    $('scModeM').checked = R.items.length > 1; $('scModeS').checked = R.items.length <= 1;
+    const notes = [R.hw ? 'This looks handwritten, so check every figure carefully.' : '', R.notes].filter(Boolean).join(' ');
+    $('scNote').hidden = !notes; $('scNote').textContent = notes;
+    ['scSup', 'scNo', 'scDate'].forEach(id => $(id).classList.toggle('sc-bad', !$(id).value.trim()));
+    recheck(); replaceNote();
+  }
+  function showResult(raw) {
+    const R = reconcile(normalize(raw));
+    $('scSpin').hidden = true;
+    const found = [R.sup || R.supEn, R.no, R.date, fin(R.total) || R.items.length].filter(Boolean).length;
+    setStatus(found ? 'Please check what was read, correct anything that is wrong, then fill the calculator.' : 'Nothing could be read from this photo. Take it again, flat and in good light, or type the bill in.', !found, false);
+    $('scForm').hidden = false; $('scApply').disabled = false; $('scRetry').hidden = false;
+    fillForm(R);
+  }
+  function errText(e) {
+    const raw = String((e && ((e.code || '') + ' ' + (e.message || ''))) || e || ''), short = raw.replace(/\s+/g, ' ').slice(0, 110);
+    if (/network|failed to fetch|offline|load failed/i.test(raw)) return 'No internet connection. Check it and try again.';
+    if (/quota|429|resource.?exhausted|too many/i.test(raw)) return 'The free limit of the bill reader is used up for now. Try again later, or type the bill in.';
+    if (/permission|403|not enabled|has not been used|api key|blocked|app.?check|403/i.test(raw)) return 'The bill reader is not switched on for this site yet (' + short + '). Please tell the administrator.';
+    if (/json|unexpected token|schema/i.test(raw)) return 'The bill could not be read clearly. Take the photo again, flat and in good light.';
+    return 'The bill could not be read (' + short + '). Try again.';
+  }
+  async function run(blob) {
+    if (!allowScan()) { setStatus('Daily scan limit reached on this device (' + DAILY_LIMIT + '). Please try again tomorrow, or type the bill in.', true, false); return; }
+    busy = true; $('scForm').hidden = true; $('scApply').disabled = true; $('scRetry').hidden = true;
+    setStatus('Reading the bill… this takes a few seconds.', false, true);
+    try { showResult(await (window.__tvScanRead || readBill)(blob)); }
+    catch (e) { setStatus(errText(e), true, false); $('scRetry').hidden = false; try { console.error('Bill read failed:', e); } catch (x) {} }
+    finally { busy = false; }
+  }
+  async function handleFile(file) {
+    if (!file || busy) return;
+    if (!dlg.open) dlg.showModal();
+    $('scForm').hidden = true; $('scApply').disabled = true; $('scRetry').hidden = true; $('scImg').removeAttribute('src');
+    setStatus('Preparing the photo…', false, true);
+    try { const p = await prepImage(file); lastBlob = p.blob; $('scImg').src = p.url; await run(p.blob); }
+    catch (e) { setStatus('This file could not be opened as a photo. Please choose a JPG or PNG image.', true, false); busy = false; }
+  }
+
+  // ----- apply to the calculator -----
+  function setField(id, val) { const el = $(id); if (!el || val === '' || val == null) return; el.value = val; el.dispatchEvent(new Event('input', {bubbles: true})); }
+  function apply() {
+    const mode = $('scModeM').checked ? 'multiple' : 'single', F = figures();
+    const dt = $('scDate').value.trim();
+    if (dt && !window.__parseDmy(dt)) { $('scDate').classList.add('sc-bad'); $('scCheck').className = 'sc-check warn'; $('scCheck').textContent = 'Bill date must be like 05/03/2026 (dd/mm/yyyy).'; $('scDate').focus(); return; }
+    const gross = F.isNet ? (F.items.length ? F.sum : F.total) : fin(F.total) ? F.total : F.itemsGross;
+    if (mode === 'single' && !(gross > 0)) { $('scCheck').className = 'sc-check warn'; $('scCheck').textContent = 'Enter the invoice total (or the item amounts) first.'; return; }
+    if (mode === 'multiple' && !F.items.length && !(gross > 0)) { $('scCheck').className = 'sc-check warn'; $('scCheck').textContent = 'Add at least one item with an amount.'; return; }
+    const tab = $(mode === 'single' ? 'tab-single' : 'tab-multiple');
+    if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+    const ids = mode === 'single' ? {sup: 's_supplier', no: 's_billNo', dt: 's_billDate', rate: 's_rate'} : {sup: 'supplier', no: 'billNo', dt: 'billDate', rate: 'rate'};
+    setField(ids.sup, $('scSup').value.trim()); setField(ids.no, $('scNo').value.trim()); setField(ids.dt, dt);
+    if (fin(F.rate) && F.rate >= 0 && F.rate <= 100) setField(ids.rate, String(F.rate));
+    const wht = num($('scWht').value);
+    if ($('scWht').value.trim() && fin(wht) && wht >= 0 && wht <= 100) setField(mode === 'single' ? 's_tds' : 'tds', String(wht));
+    if (mode === 'single') {
+      if (F.isNet) setField('s_netB', fmtN(gross));
+      else if (window.__tvRefresh && window.__tvRefresh.single) window.__tvRefresh.single.apply(gross);
+    } else {
+      let items = F.items.slice(), inc = F.inc;
+      const netK = F.isNet;
+      if (!items.length) { items = [{d: 'Invoice', a: gross}]; inc = true; }
+      const nl = $('nLines'); nl.value = String(items.length); nl.dispatchEvent(new Event('change', {bubbles: true}));
+      const trs = [...document.querySelectorAll('#rows > tr')];
+      items.forEach((it, i) => {
+        const tr = trs[i]; if (!tr) return;
+        const d = tr.querySelector('[data-k=desc]'); if (d) { d.value = it.d; d.dispatchEvent(new Event('input', {bubbles: true})); }
+        if (fin(it.a) && it.a >= 0) { const a = tr.querySelector('[data-k=' + (netK ? 'net' : inc ? 'gross' : 'base') + ']'); if (a) { a.value = String(it.a); a.dispatchEvent(new Event('input', {bubbles: true})); } }
+      });
+    }
+    dlg.close();
+    const msg = $(mode === 'single' ? 's_msg' : 'msg');
+    if (msg) { msg.textContent = 'Filled from the bill photo. Please check the figures against the bill.'; msg.classList.remove('bad'); }
+    const sec = $(mode); if (sec && sec.scrollIntoView) sec.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+
+  // ----- wiring -----
+  const cam = $('scanCamIn'), gal = $('scanFileIn');
+  if (!cam || !gal || !dlg) return;
+  $('scanCamBtn').addEventListener('click', () => cam.click());
+  $('scanFileBtn').addEventListener('click', () => gal.click());
+  [cam, gal].forEach(inp => inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; inp.value = ''; handleFile(f); }));
+  $('scX').addEventListener('click', () => dlg.close()); $('scCancel').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  $('scRetry').addEventListener('click', () => { if (lastBlob && !busy) run(lastBlob); });
+  $('scApply').addEventListener('click', apply);
+  $('scAddItem').addEventListener('click', () => { const r = itemRow('', NaN); $('scItems').appendChild(r); r.querySelector('.sc-d').focus(); });
+  ['scRate', 'scTotal', 'scSub', 'scVat'].forEach(id => $(id).addEventListener('input', recheck));
+  $('scItems').addEventListener('input', recheck);
+  ['scIncYes', 'scIncNo', 'scIncNet'].forEach(id => $(id).addEventListener('change', recheck));
+  ['scModeS', 'scModeM'].forEach(id => $(id).addEventListener('change', () => { replaceNote(); prefillWht(); }));
+  $('scWht').addEventListener('input', () => { whtDirty = true; });
+  ['scSup', 'scNo', 'scDate'].forEach(id => $(id).addEventListener('input', () => $(id).classList.remove('sc-bad')));
+  $('scDate').addEventListener('input', () => { const el = $('scDate'), raw = el.value, d = raw.replace(/\D/g, '').slice(0, 8); let o = d.slice(0, 2); if (d.length > 2) o += '/' + d.slice(2, 4); if (d.length > 4) o += '/' + d.slice(4); if (o !== raw) el.value = o; });
+  window.__tvScan = {open: handleFile, fill: raw => { if (!dlg.open) dlg.showModal(); $('scRetry').hidden = true; showResult(raw); }, apply};
+})();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
