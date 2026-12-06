@@ -990,6 +990,10 @@ html body dialog.scandlg::backdrop{background:rgba(10,15,25,.6);backdrop-filter:
 .scandlg input.sc-bad{border-color:var(--cr)}
 .scandlg .sc-sec{margin:16px 0 8px;font:700 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .scandlg .sc-alt{margin-top:5px;border:0;background:none;color:var(--pr);font:600 12px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+.scandlg .sc-inl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.scandlg .sc-inl input[type=text]{width:90px;flex:none}
+.scandlg .sc-tog{display:inline-flex;gap:14px}
+.scandlg .sc-tog label{display:inline-flex;align-items:center;gap:5px;margin:0;font:600 13px Inter,sans-serif;color:var(--ink);cursor:pointer}
 .scandlg .sc-radio{display:flex;flex-wrap:wrap;gap:8px 18px}
 .scandlg .sc-radio label{display:inline-flex;align-items:center;gap:6px;margin:0;font:600 13px Inter,sans-serif;color:var(--ink);cursor:pointer}
 .scandlg .sc-items{display:grid;gap:8px}
@@ -1062,17 +1066,14 @@ html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
         </div>
         <div class="sc-sec">Amounts</div>
         <div class="sc-grid">
-          <div><label for="scRate">VAT/VDS rate %</label><input id="scRate" type="text" inputmode="decimal"></div>
+          <div><label for="scRate">VAT/VDS rate %</label><div class="sc-inl"><input id="scRate" type="text" inputmode="decimal"><div class="sc-tog" role="radiogroup" aria-label="VAT or VDS"><label><input type="radio" name="scKind" id="scKindVds" value="vds"> VDS</label><label><input type="radio" name="scKind" id="scKindVat" value="vat"> VAT</label></div></div></div>
           <div><label for="scWht">WHT rate %</label><input id="scWht" type="text" inputmode="decimal"></div>
-          <div><label for="scTotal">Invoice total (including VAT)</label><input id="scTotal" type="text" inputmode="decimal"></div>
-          <div><label for="scSub">Total excluding VAT</label><input id="scSub" type="text" inputmode="decimal"></div>
-          <div><label for="scVat">VAT amount</label><input id="scVat" type="text" inputmode="decimal"></div>
+          <div class="sc-wide"><label for="scTotal">Amount on the bill</label><input id="scTotal" type="text" inputmode="decimal"></div>
         </div>
         <div class="sc-sec">Items</div>
         <div class="sc-radio" style="margin-bottom:10px">
-          <label><input type="radio" name="scAmt" id="scIncNo" value="no"> Item amounts are before VAT</label>
-          <label><input type="radio" name="scAmt" id="scIncYes" value="yes"> Item amounts include VAT</label>
-          <label><input type="radio" name="scAmt" id="scIncNet" value="net"> Amount is what we pay the supplier (after WHT and VDS)</label>
+          <label><input type="radio" name="scAmt" id="scIncYes" value="yes"> Include all: amount is the invoice value (with VAT)</label>
+          <label><input type="radio" name="scAmt" id="scIncNet" value="net"> Exclude all: amount is the supplier payment (after VAT/VDS and WHT)</label>
         </div>
         <div class="sc-items" id="scItems"></div>
         <button type="button" class="sc-add" id="scAddItem">+ Add item</button>
@@ -2901,7 +2902,10 @@ html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
   // fill what the bill implies and decide whether the item amounts include VAT
   function reconcile(R) {
     const sum = r2(R.items.reduce((s, x) => s + (fin(x.a) ? x.a : 0), 0));
-    if (R.items.length && sum > 0) { if (approx(sum, R.total)) R.inc = true; else if (approx(sum, R.sub)) R.inc = false; }
+    if (R.items.length && sum > 0 && !approx(sum, R.total) && approx(sum, R.sub)) {   // item amounts were before VAT: show them as invoice values
+      const f = fin(R.total) && R.sub > 0 ? R.total / sum : fin(R.rate) ? 1 + R.rate / 100 : NaN;
+      if (fin(f)) { R.items.forEach(x => { if (fin(x.a)) x.a = r2(x.a * f); }); R.exNote = true; }
+    }
     if (!fin(R.total) && fin(R.sub) && fin(R.vat)) R.total = r2(R.sub + R.vat);
     if (!fin(R.sub) && fin(R.total) && fin(R.vat)) R.sub = r2(R.total - R.vat);
     if (!fin(R.vat) && fin(R.total) && fin(R.sub)) R.vat = r2(R.total - R.sub);
@@ -2929,9 +2933,9 @@ html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
   const itemSum = items => r2(items.reduce((s, x) => s + (fin(x.a) ? x.a : 0), 0));
 
   function figures() {
-    const items = readItems(), inc = $('scIncYes').checked, isNet = $('scIncNet').checked, rate = num($('scRate').value), total = num($('scTotal').value), sub = num($('scSub').value), vat = num($('scVat').value);
-    const sum = itemSum(items), itemsGross = isNet ? NaN : items.length ? (inc ? sum : (fin(rate) ? r2(sum * (1 + rate / 100)) : NaN)) : NaN;
-    return {items, inc, isNet, rate, total, sub, vat, sum, itemsGross};
+    const items = readItems(), isNet = $('scIncNet').checked, inc = !isNet, rate = num($('scRate').value), total = num($('scTotal').value);
+    const sum = itemSum(items), itemsGross = isNet ? NaN : items.length ? sum : NaN;
+    return {items, inc, isNet, rate, total, sum, itemsGross};
   }
   function recheck() {
     const F = figures(), el = $('scCheck'), n = x => x.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -2940,13 +2944,20 @@ html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
     if (!fin(F.total) && !fin(F.itemsGross)) msg = 'No amounts were found on the bill. Please type them in.';
     else if (fin(F.total) && fin(F.itemsGross)) {
       if (approx(F.itemsGross, F.total)) { cls = 'ok'; msg = 'The items add up to the invoice total (' + n(F.total) + ').'; }
-      else msg = 'The items add up to ' + n(F.itemsGross) + (F.inc ? '' : ' with VAT') + ', but the invoice total is ' + n(F.total) + '. Please check the figures against the bill.';
+      else msg = 'The items add up to ' + n(F.itemsGross) + '' + ', but the invoice total is ' + n(F.total) + '. Please check the figures against the bill.';
     } else if (fin(F.total)) { cls = 'ok'; msg = 'Invoice total: ' + n(F.total) + '.'; }
     else msg = 'No invoice total on the bill. The total will be worked out from the items (' + n(F.itemsGross) + ').';
-    if (fin(F.sub) && fin(F.vat) && fin(F.total) && !approx(r2(F.sub + F.vat), F.total)) { cls = 'warn'; msg += ' Total excluding VAT plus VAT amount is ' + n(r2(F.sub + F.vat)) + ', which is not the invoice total.'; }
     el.className = 'sc-check ' + cls; el.textContent = msg;
   }
   let whtDirty = false;
+  let kindDirty = false;
+  const kindSeg = () => $($('scModeM').checked ? 'kind' : 's_kind');
+  function prefillKind() {
+    if (kindDirty) return;
+    const seg = kindSeg(), on = seg && seg.querySelector('button[aria-pressed="true"]');
+    const v = on ? on.dataset.v : 'vds';
+    $('scKindVat').checked = v === 'vat'; $('scKindVds').checked = v !== 'vat';
+  }
   function prefillWht() {
     if (whtDirty) return;
     const el = $($('scModeM').checked ? 'tds' : 's_tds');
@@ -2964,13 +2975,13 @@ html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
     const alt = $('scSupAlt'), other = R.sup && R.supEn && R.supEn.toLowerCase() !== R.sup.toLowerCase() ? R.supEn : '';
     alt.hidden = !other; alt.textContent = other ? 'Use the English name: ' + other : ''; alt.onclick = () => { $('scSup').value = other; alt.hidden = true; };
     $('scNo').value = R.no; $('scDate').value = R.date;
-    whtDirty = false; prefillWht();
-    $('scRate').value = fmtN(R.rate); $('scTotal').value = fmtN(R.total); $('scSub').value = fmtN(R.sub); $('scVat').value = fmtN(R.vat);
-    $('scIncYes').checked = R.inc; $('scIncNo').checked = !R.inc; $('scIncNet').checked = false;
+    whtDirty = false; kindDirty = false; prefillWht(); prefillKind();
+    $('scRate').value = fmtN(R.rate); $('scTotal').value = fmtN(R.total);
+    $('scIncYes').checked = true; $('scIncNet').checked = false;
     const box = $('scItems'); box.textContent = ''; R.items.forEach(x => box.appendChild(itemRow(x.d, x.a)));
     if (!R.items.length) box.appendChild(itemRow('', NaN));
     $('scModeM').checked = R.items.length > 1; $('scModeS').checked = R.items.length <= 1;
-    const notes = [R.hw ? 'This looks handwritten, so check every figure carefully.' : '', R.notes].filter(Boolean).join(' ');
+    const notes = [R.exNote ? 'The item amounts on the bill were before VAT; they are shown here with VAT added.' : '', R.hw ? 'This looks handwritten, so check every figure carefully.' : '', R.notes].filter(Boolean).join(' ');
     $('scNote').hidden = !notes; $('scNote').textContent = notes;
     ['scSup', 'scNo', 'scDate'].forEach(id => $(id).classList.toggle('sc-bad', !$(id).value.trim()));
     recheck(); replaceNote();
@@ -3022,6 +3033,8 @@ html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
     const ids = mode === 'single' ? {sup: 's_supplier', no: 's_billNo', dt: 's_billDate', rate: 's_rate'} : {sup: 'supplier', no: 'billNo', dt: 'billDate', rate: 'rate'};
     setField(ids.sup, $('scSup').value.trim()); setField(ids.no, $('scNo').value.trim()); setField(ids.dt, dt);
     if (fin(F.rate) && F.rate >= 0 && F.rate <= 100) setField(ids.rate, String(F.rate));
+    const kb = kindSeg().querySelector('button[data-v="' + ($('scKindVat').checked ? 'vat' : 'vds') + '"]');
+    if (kb && kb.getAttribute('aria-pressed') !== 'true') kb.click();
     const wht = num($('scWht').value);
     if ($('scWht').value.trim() && fin(wht) && wht >= 0 && wht <= 100) setField(mode === 'single' ? 's_tds' : 'tds', String(wht));
     if (mode === 'single') {
@@ -3056,10 +3069,11 @@ html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
   $('scRetry').addEventListener('click', () => { if (lastBlob && !busy) run(lastBlob); });
   $('scApply').addEventListener('click', apply);
   $('scAddItem').addEventListener('click', () => { const r = itemRow('', NaN); $('scItems').appendChild(r); r.querySelector('.sc-d').focus(); });
-  ['scRate', 'scTotal', 'scSub', 'scVat'].forEach(id => $(id).addEventListener('input', recheck));
+  ['scRate', 'scTotal'].forEach(id => $(id).addEventListener('input', recheck));
   $('scItems').addEventListener('input', recheck);
-  ['scIncYes', 'scIncNo', 'scIncNet'].forEach(id => $(id).addEventListener('change', recheck));
-  ['scModeS', 'scModeM'].forEach(id => $(id).addEventListener('change', () => { replaceNote(); prefillWht(); }));
+  ['scIncYes', 'scIncNet'].forEach(id => $(id).addEventListener('change', recheck));
+  ['scModeS', 'scModeM'].forEach(id => $(id).addEventListener('change', () => { replaceNote(); prefillWht(); prefillKind(); }));
+  ['scKindVds', 'scKindVat'].forEach(id => $(id).addEventListener('change', () => { kindDirty = true; }));
   $('scWht').addEventListener('input', () => { whtDirty = true; });
   ['scSup', 'scNo', 'scDate'].forEach(id => $(id).addEventListener('input', () => $(id).classList.remove('sc-bad')));
   $('scDate').addEventListener('input', () => { const el = $('scDate'), raw = el.value, d = raw.replace(/\D/g, '').slice(0, 8); let o = d.slice(0, 2); if (d.length > 2) o += '/' + d.slice(2, 4); if (d.length > 4) o += '/' + d.slice(4); if (o !== raw) el.value = o; });
