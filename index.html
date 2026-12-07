@@ -1048,8 +1048,8 @@ html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
 
   <div class="scanbar" id="scanbar">
     <button type="button" class="sbtn" id="scanCamBtn">&#128247; Take photo of bill</button>
-    <button type="button" class="sbtn sec" id="scanFileBtn">&#128444; Choose from gallery</button>
-    <span class="shint">Photograph the bill (Bangla or English, printed or handwritten). Supplier, bill no., date and amounts are read for you. You check everything before it goes into the calculator.</span>
+    <button type="button" class="sbtn sec" id="scanFileBtn">&#128444; Choose photo / screenshot</button>
+    <span class="shint">Photograph the bill, or use a screenshot of it. For a PDF, screenshot the bill you want (on a computer press Ctrl+V to paste it here, or drag the image in). Bangla or English, printed or handwritten. Supplier, bill no., date and amounts are read for you. You check everything before it goes into the calculator.</span>
     <input type="file" id="scanCamIn" accept="image/*" capture="environment" hidden>
     <input type="file" id="scanFileIn" accept="image/*" hidden>
   </div>
@@ -2828,11 +2828,20 @@ html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
     });
     return models[name];
   }
+  // load a Firebase module, retrying (with a fresh URL) if the network or a filter drops it
+  async function imp(f) {
+    let err;
+    for (let i = 0; i < 3; i++) {
+      try { return await import(SDK + '/' + f + (i ? '?r=' + i : '')); }
+      catch (e) { err = e; await new Promise(r => setTimeout(r, 700 * (i + 1))); }
+    }
+    throw err;
+  }
   async function initAI() {
-    const [appMod, aiMod] = await Promise.all([import(SDK + '/firebase-app.js'), import(SDK + '/firebase-ai.js')]);
+    const [appMod, aiMod] = await Promise.all([imp('firebase-app.js'), imp('firebase-ai.js')]);
     const app = appMod.initializeApp(FB_CONFIG, 'billscan');
     if (APPCHECK_SITE_KEY) {
-      const ac = await import(SDK + '/firebase-app-check.js');
+      const ac = await imp('firebase-app-check.js');
       ac.initializeAppCheck(app, {provider: new ac.ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true});
     }
     const {getAI, getGenerativeModel, GoogleAIBackend, Schema} = aiMod;
@@ -2996,6 +3005,7 @@ html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
   }
   function errText(e) {
     const raw = String((e && ((e.code || '') + ' ' + (e.message || ''))) || e || ''), short = raw.replace(/\s+/g, ' ').slice(0, 110);
+    if (/dynamically imported module|importing a module script|module script/i.test(raw)) return 'Could not load the reader from Google (www.gstatic.com). Check that this network, firewall or ad-blocker allows it, then press Try again.';
     if (/network|failed to fetch|offline|load failed/i.test(raw)) return 'No internet connection. Check it and try again.';
     if (/quota|429|resource.?exhausted|too many/i.test(raw)) return 'The free limit of the bill reader is used up for now. Try again later, or type the bill in.';
     if (/permission|403|not enabled|has not been used|api key|blocked|app.?check|403/i.test(raw)) return 'The bill reader is not switched on for this site yet (' + short + '). Please tell the administrator.';
@@ -3016,8 +3026,9 @@ html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
     $('scForm').hidden = true; $('scApply').disabled = true; $('scRetry').hidden = true; $('scImg').removeAttribute('src');
     setStatus('Preparing the photo…', false, true);
     try { const p = await prepImage(file); lastBlob = p.blob; $('scImg').src = p.url; await run(p.blob); }
-    catch (e) { setStatus('This file could not be opened as a photo. Please choose a JPG or PNG image.', true, false); busy = false; }
+    catch (e) { setStatus('This file could not be opened as an image. Please choose a JPG or PNG photo or screenshot of the bill.', true, false); busy = false; }
   }
+  function isBillFile(f) { return !!f && /^image\//.test(f.type || ''); }
 
   // ----- apply to the calculator -----
   function setField(id, val) { const el = $(id); if (!el || val === '' || val == null) return; el.value = val; el.dispatchEvent(new Event('input', {bubbles: true})); }
@@ -3077,6 +3088,21 @@ html:root[data-mode=dark] .scandlg .sc-btn:not(.sec){color:#04203b}
   $('scWht').addEventListener('input', () => { whtDirty = true; });
   ['scSup', 'scNo', 'scDate'].forEach(id => $(id).addEventListener('input', () => $(id).classList.remove('sc-bad')));
   $('scDate').addEventListener('input', () => { const el = $('scDate'), raw = el.value, d = raw.replace(/\D/g, '').slice(0, 8); let o = d.slice(0, 2); if (d.length > 2) o += '/' + d.slice(2, 4); if (d.length > 4) o += '/' + d.slice(4); if (o !== raw) el.value = o; });
+  // paste a screenshot (Ctrl+V) or drop a photo/PDF anywhere on the page
+  const scanBarShown = () => { const b = $('scanbar'); return !!(b && b.offsetParent !== null); };
+  document.addEventListener('paste', e => {
+    if (!scanBarShown() || busy) return;
+    const items = (e.clipboardData && e.clipboardData.files) || [];
+    for (const f of items) if (isBillFile(f)) { e.preventDefault(); handleFile(f); return; }
+  });
+  const hasFiles = e => !!(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0);
+  document.addEventListener('dragover', e => { if (scanBarShown() && hasFiles(e)) e.preventDefault(); });
+  document.addEventListener('drop', e => {
+    if (!scanBarShown() || !hasFiles(e)) return;
+    e.preventDefault();
+    const f = Array.prototype.find.call(e.dataTransfer.files || [], isBillFile);
+    if (f && !busy) handleFile(f);
+  });
   window.__tvScan = {open: handleFile, fill: raw => { if (!dlg.open) dlg.showModal(); $('scRetry').hidden = true; showResult(raw); }, apply};
 })();
 </script>
